@@ -249,6 +249,15 @@
   getPanelIconSize() on detach.
 - Future: the same join for the Menu button (TextIconApplet: icon only).
 
+## Later idea: menus (separate step, after the Spices release)
+- Cinnamon Menu insides: favorites column fits; app list doesn't (small
+  icons next to names). Not planned.
+- Cinnamenu (Spices applet) is preferred: its app grid suits the animations.
+  Options: an own menu applet from scratch (very large); a Cinnamenu
+  adapter (smaller, but depends on Cinnamenu's internals, which change).
+  Leaning: a Cinnamenu tab in Powdered Sugar reusing the zoom engine; ask
+  Cinnamenu's author about stable hooks first.
+
 ## Test extension 0.21 – new Grouped Window List icon dead
 - CONFIRMED by user: new icons animate in 0.21.
 - 0.20 tested: icons follow when the panel shifts (all three applets).
