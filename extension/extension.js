@@ -388,7 +388,13 @@ class ZoomLauncher {
     // it says so (Window List: the box can be a pixel taller than the icon).
     _measured() {
         try {
-            const m = this.item.measure ? this.item.measure() : null;
+            let m = this.item.measure ? this.item.measure() : null;
+            // An St.Icon can be given more room than its picture (themes pad
+            // it, Menu stretches it to the panel): measure the picture itself.
+            if (m instanceof St.Icon) {
+                const pic = m.get_first_child();
+                if (pic && pic.mapped && pic.width > 0 && pic.height > 0) m = pic;
+            }
             if (m && m.mapped && m.width > 0 && m.height > 0) return m;
         } catch (e) {}
         return this.iconBox;

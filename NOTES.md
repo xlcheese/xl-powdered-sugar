@@ -229,6 +229,19 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## Test extension 0.26 – measure the drawn picture
+- 0.25 tested (0.24 had been skipped by mistake): WL still ~1px down (Mint-Y,
+  Cinnamon theme; not Mint-X, whose button has no bottom border); in Fisheye
+  the whole WL row moves 1px down and right at once -> our placement, not the
+  theme's hover. Menu icon still lifted; in Fisheye it drops. Some 3rd-party
+  themes: WL icons don't animate at all.
+- Cause (likely): the St.Icon widget gets more room than its picture (theme
+  padding; Menu stretches it to the panel). Measuring the widget made the
+  copy too big / off by half pixels, and when the widget was wider than the
+  zoom size, _setupOverlay refused (no animation).
+- Fix: for items with measure(), an St.Icon is measured by its picture (its
+  first child, the texture). Placement and follow use that.
+
 ## Test extension 0.25 – Menu lift, WL shift (second try)
 - 0.24 tested: chains work (Menu/Show Desktop/Launchers, either order).
 - Menu icon looked lifted (more with more lift): its icon box is larger than
