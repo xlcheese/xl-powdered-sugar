@@ -1,0 +1,9 @@
+{
+    "uuid": "hover-zoom-extension-test@local",
+    "name": "Hover Zoom for Cinnamon's launchers and window list (test)",
+    "description": "Test: adds the Hover Zoom animations to Cinnamon's own Panel Launchers, Grouped Window List and Window List applets.",
+    "cinnamon-version": [
+        "5.4"
+    ],
+    "version": "0.21"
+}
