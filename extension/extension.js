@@ -1029,6 +1029,12 @@ class ZoomLauncher {
             default:            px = 0.5; py = 1;   ox = x + w / 2 - big / 2; oy = y + h - big; break;
         }
         ox = Math.round(ox); oy = Math.round(oy);
+        // Centered over an odd-sized icon with an even zoom size (or the other
+        // way round), the copy would sit half a pixel off: rounding moved it a
+        // pixel. Keep whole-pixel placement, and grow from the icon's exact
+        // center instead, so the copy starts exactly over the icon.
+        if (px === 0.5) px = (x + w / 2 - ox) / big;
+        if (py === 0.5) py = (y + h / 2 - oy) / big;
         this._debug("icon at " + x.toFixed(2) + "," + y.toFixed(2) + " size " + rw.toFixed(2) + "x" + rh.toFixed(2) +
                     "; copy at " + ox + "," + oy);
         this.zoneRect = this._computeZoneRect(ox, oy, big, this.lift);

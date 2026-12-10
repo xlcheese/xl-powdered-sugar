@@ -229,6 +229,17 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## Test extension 0.27 – half-pixel centering
+- 0.26 debug log (WL, Spin, zoom 100 %): icon 43x43 at whole pixels, copy at
+  exactly the same pixel. So the single-zoom 1px drop is not our placement:
+  most likely the theme's hover style moving the icon (WL keeps the theme
+  hover by default; Mint-Y yes, Mint-X no) and the copy following it. Test:
+  turn on "Hide the theme's hover highlight in Window List".
+- Fisheye 1px right: odd icon (43) centered under an even zoom size gives a
+  half-pixel position; Math.round pushed it right. Now the copy stays on whole
+  pixels and its pivot is moved to the icon's exact center instead, so it
+  starts exactly over the icon (top/bottom: x; left/right panels: y).
+
 ## Test extension 0.26 – measure the drawn picture
 - 0.25 tested (0.24 had been skipped by mistake): WL still ~1px down (Mint-Y,
   Cinnamon theme; not Mint-X, whose button has no bottom border); in Fisheye
