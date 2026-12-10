@@ -229,6 +229,18 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## Test extension 0.29 – Menu by its drawn size; WL geometry logging
+- 0.28: WL still 1px down (zoom starts as soon as the pointer touches the
+  button, which is wanted). Menu no longer zooms at 100 %, but looks lifted
+  again (Spin at 100 %, and other styles at lift 0).
+- Menu: the St.Icon's icon_size can differ from the size the picture is
+  drawn at (theme). Joined items now take their rest size from the measured
+  picture; zoom = that x percentage; drawings resized to match at setup
+  (_fitDrawings, joined items only).
+- WL drop: still unexplained. Debug log now prints, at setup and 200 ms
+  later, button / icon box / picture positions as laid out and as painted
+  (get_paint_box), hover state and pseudo classes, and where the copy is.
+
 ## Test extension 0.28 – copy stays at the rest spot; Menu zooms by its own size
 - User: extension off -> WL icons don't move on hover. With it on, even with
   the WL theme-hover switch on, they drop 1px. Screen recording (Spin, zoom

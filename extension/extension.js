@@ -389,10 +389,52 @@ class ZoomLauncher {
     // percentage from their own size.
     _restSize() {
         try {
-            const s = this.item.ownSize ? this.item.ownSize() : 0;
-            if (s > 0) return s;
+            // Joined applets: the size the picture is really drawn at (a
+            // theme can draw a symbolic icon at another size than asked).
+            if (this.item.ownSize) {
+                const m = this._measured();
+                if (m !== this.iconBox && m.mapped) {
+                    const sf = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+                    const w = Math.round(m.get_transformed_size()[0] / sf);
+                    if (w > 0) return w;
+                }
+                const s = this.item.ownSize();
+                if (s > 0) return s;
+            }
         } catch (e) {}
         return this.applet.iconSize;
+    }
+
+    // The drawings were made before the picture's size was known for sure:
+    // match them to the sizes used now.
+    _fitDrawings(rest, zoom) {
+        const fit = (d, size) => {
+            if (!d) return;
+            if (d instanceof St.Icon) { if (d.icon_size !== size) d.icon_size = size; }
+            else d.set_size(size, size);
+        };
+        fit(this.ovBig, zoom);
+        fit(this.ovSmall, rest);
+    }
+
+    // Debug: where the button, the icon box and the picture are, as laid out
+    // and as painted.
+    _debugGeom(tag) {
+        if (!this.applet.debugLog) return;
+        const f = (name, a) => {
+            if (!a) return name + " -";
+            const [x, y] = a.get_transformed_position();
+            const [w, h] = a.get_transformed_size();
+            let pb = "";
+            try {
+                const [ok, box] = a.get_paint_box();
+                if (ok) pb = " paint " + box.x1.toFixed(1) + "," + box.y1.toFixed(1) + "-" + box.x2.toFixed(1) + "," + box.y2.toFixed(1);
+            } catch (e) {}
+            return name + " " + x.toFixed(1) + "," + y.toFixed(1) + " " + w.toFixed(1) + "x" + h.toFixed(1) + pb;
+        };
+        this._debug("geom " + tag + ": " + f("button", this.actor) + " | " + f("box", this.iconBox) +
+                    " | " + f("pic", this._measured()) + " | hover " + this.actor.hover +
+                    " pseudo '" + (this.actor.get_style_pseudo_class() || "") + "'");
     }
 
     _zoomSize() {
@@ -1056,6 +1098,18 @@ class ZoomLauncher {
                     "; copy at " + ox + "," + oy);
         this.zoneRect = this._computeZoneRect(ox, oy, big, this.lift);
         this.hoverRect = this._computeHoverRect(ox, oy, big, this.lift);
+        if (this.item.ownSize) this._fitDrawings(Math.round(w / scaleFactor), Math.round(big / scaleFactor));
+        if (this.applet.debugLog) {
+            this._debugGeom("setup");
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {
+                if (this.actor && this.overlay) {
+                    this._debugGeom("+200ms");
+                    const [cx, cy] = this.overlay.get_transformed_position();
+                    this._debug("copy now at " + cx.toFixed(1) + "," + cy.toFixed(1));
+                }
+                return GLib.SOURCE_REMOVE;
+            });
+        }
 
         // Place the copy exactly over the panel icon, showing the same drawing the
         // panel shows. The panel icon stays visible underneath for this first frame.
