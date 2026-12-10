@@ -86,6 +86,7 @@
             "title": "General",
             "sections": [
                 "sec-panel",
+                "sec-join",
                 "sec-debug"
             ]
         },
@@ -96,6 +97,13 @@
                 "pl-hide-theme-hover",
                 "gwl-hide-theme-hover",
                 "wl-hide-theme-hover"
+            ]
+        },
+        "sec-join": {
+            "type": "section",
+            "title": "Other Applets",
+            "keys": [
+                "join-show-desktop"
             ]
         },
         "sec-debug": {
@@ -595,5 +603,11 @@
         "description": "Hide the theme's hover highlight in Window List",
         "tooltip": "The theme draws a background behind a hovered icon or button. Hiding it lets the zoom stand on its own.",
         "dependency": "wl-enabled"
+    },
+    "join-show-desktop": {
+        "type": "switch",
+        "default": false,
+        "description": "Animate Show Desktop with the applet next to it",
+        "tooltip": "Show Desktop takes the animations of the Panel Launchers, Grouped Window List or Window List applet right beside it in the same part of the panel. Between two of them, it joins the one on its left (or above it)."
     }
 }

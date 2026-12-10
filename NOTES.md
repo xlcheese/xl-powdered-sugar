@@ -216,6 +216,39 @@
   theme spacing + extra. Grouped Window List: margin after each icon =
   applet's spacing + extra (in its own setMargin).
 
+## Name, repo, icon
+- Name: xl-Powdered Sugar (display name may be "xl-Powdered Sugar Animated
+  Icons"). Planned UUID: xl-powdered-sugar@xlcheese.
+- Repo: https://github.com/xlcheese/xl-powdered-sugar (GPL-3.0). Layout for
+  now: extension/ (test files, still hover-zoom-extension-test@local),
+  art/ (icon drawings), NOTES.md.
+- Icon: D5 (art/D5-cinnamon-thin-swirl-tan.svg): tilted cinnamon tile with a
+  thin cream swirl and sugar dusting, upright tan tile behind. icon.png
+  (256 px) in the extension folder: Cinnamon's settings window uses
+  icon.svg/icon.png from the xlet folder (else metadata "icon", else the
+  default gear). Spices: files/UUID/icon.png, square; screenshot.png
+  required; README.md optional and shown on the site.
+
+## Test extension 0.22 – Show Desktop joins its neighbor
+- General page, new section "Other Applets": switch join-show-desktop
+  (default off).
+- Show Desktop (show-desktop@cinnamon.org, an IconApplet) joins the zoomed
+  applet (PL, GWL or WL host) whose actor is its nearest shown sibling in the
+  same panel zone box; the one before it (left/above) if both sides qualify.
+  Re-checked on every scan (panel boxes' actor-added/removed, so moving it in
+  edit mode re-joins), and when the switch changes.
+- Host: _joined list, setJoined(), _joinedSources() appended in _sync; so it
+  is simply one more launcher: same style, click animation, zoom, lift,
+  Fisheye (area/pitch from all launchers), neighbor lift, follow.
+- Item (showDesktopItem): icon = _applet_icon_box, gicon from _applet_icon
+  (ThemedIcon from icon_name if needed); tooltip = our riding one with the
+  applet's own tooltip text (theirs quieted); zonePress forwards to
+  Applet._onButtonPressEvent (it acts on press: left = show desktop, middle =
+  desklets, right = menu); launch (Fisheye zone) = on_applet_clicked.
+- Rest size: host's rest size, capped at the panel thickness; restored to
+  getPanelIconSize() on detach.
+- Future: the same join for the Menu button (TextIconApplet: icon only).
+
 ## Test extension 0.21 – new Grouped Window List icon dead
 - CONFIRMED by user: new icons animate in 0.21.
 - 0.20 tested: icons follow when the panel shifts (all three applets).

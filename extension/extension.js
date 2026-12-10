@@ -1751,6 +1751,30 @@ class ZoomHost {
         this._nudge = null;
         this._syncId = 0;
         this._watched = new Map();   // actor -> [signal ids]
+        this._joined = [];           // one-icon applets next to this one (Show Desktop)
+    }
+
+    // One-icon applets that sit next to this applet and take its animations.
+    setJoined(list) {
+        const same = list.length === this._joined.length && list.every(a => this._joined.includes(a));
+        if (same) return;
+        this._joined = list.slice();
+        this._queueSync();
+    }
+
+    _joinedSources() {
+        return this._joined
+            .filter(a => a && a.actor && (a._applet_icon_box || a._applet_icon))
+            .map(a => [a, () => showDesktopItem(a, this)]);
+    }
+
+    // The panel's thickness in panel icon pixels (not scaled).
+    _panelThicknessPx() {
+        const p = this.panel;
+        const pa = p && p.actor;
+        if (!pa) return 0;
+        const t = this._isVertical() ? pa.width : pa.height;
+        return t / (global.ui_scale || 1);
     }
 
     // Follow an actor's children coming and going.
@@ -2178,6 +2202,11 @@ class ZoomHost {
             sources = this._sources();
         } catch (e) {
             global.logError("hover-zoom test: could not read the applet's icons: " + e);
+        }
+        try {
+            sources = sources.concat(this._joinedSources());
+        } catch (e) {
+            global.logError("hover-zoom test: could not read Show Desktop: " + e);
         }
         const seen = new Set();
         let changed = false;
@@ -2706,6 +2735,59 @@ function groupItem(group) {
     };
 }
 
+// ---- Show Desktop (show-desktop@cinnamon.org), joined to the applet next to it ----
+
+const SHOW_DESKTOP_UUID = "show-desktop@cinnamon.org";
+
+function showDesktopItem(applet, host) {
+    const icon = applet._applet_icon;
+    let gicon = icon ? icon.gicon : null;
+    if (!gicon && icon && icon.icon_name) gicon = new Gio.ThemedIcon({ name: icon.icon_name });
+    const tt = applet._applet_tooltip;
+    const tipText = () => {
+        try { return tt._tooltip.get_text() || ""; } catch (e) { return ""; }
+    };
+    // Icon size at rest: the host applet's, up to the panel's thickness.
+    let sized = false;
+    const sizeIcon = () => {
+        const ic = applet._applet_icon;
+        const r = host.restSize;
+        if (!ic || r <= 0) return;
+        const thick = Math.floor(host._panelThicknessPx());
+        ic.set_icon_size(thick > 0 ? Math.min(r, thick) : r);
+        sized = true;
+    };
+    const unsizeIcon = () => {
+        const ic = applet._applet_icon;
+        if (!sized || !ic) return;
+        sized = false;
+        try { ic.set_icon_size(applet.getPanelIconSize(ic.get_icon_type())); } catch (e) {}
+    };
+    return {
+        actor: applet.actor,
+        draggable: applet._draggable || null,
+        icon: applet._applet_icon_box || icon,
+        gicon: gicon,
+        name: tipText() || "Show Desktop",
+        tipText: tipText,
+        attach: (h) => {
+            // Its tooltip would sit under the zoomed icon: ours rides on top.
+            if (h.showTooltips && tt) { tt.show = () => {}; tt.hide(); }
+            sizeIcon();
+        },
+        detach: () => {
+            if (tt && Object.prototype.hasOwnProperty.call(tt, "show")) delete tt.show;
+            unsizeIcon();
+        },
+        launch: () => applet.on_applet_clicked(null),
+        // A click on the zoomed part acts exactly like a click on the panel icon
+        // (the applet acts on press: left, middle and right).
+        zonePress: (event) => applet._onButtonPressEvent(applet.actor, event),
+        zoneRelease: () => {},
+        menu: () => applet._applet_context_menu || null
+    };
+}
+
 // Cinnamon applets we add the zoom to.
 const TARGETS = [
     { uuid: "panel-launchers@cinnamon.org", prefix: "pl-", Host: PanelLaunchersHost, ready: a => !!a.myactor },
@@ -2729,6 +2811,7 @@ class ZoomExtension {
         for (let t of TARGETS)
             for (let key of APPLET_KEYS)
                 this.settings.connect("changed::" + t.prefix + key, () => this._appletKeyChanged(t.prefix, key));
+        this.settings.connect("changed::join-show-desktop", () => this._assignJoined());
 
         // Notice Panel Launchers applets being added or removed.
         for (let p of Main.panelManager.getPanels()) {
@@ -2840,6 +2923,50 @@ class ZoomExtension {
                 this.hosts.delete(a);
             }
         }
+        this._assignJoined();
+    }
+
+    // Show Desktop joins the zoomed applet right beside it in the same panel
+    // zone: the one before it (left, or above) if there are two.
+    _assignJoined() {
+        const want = new Map();     // host -> [Show Desktop applets]
+        if (this.settings.getValue("join-show-desktop")) {
+            let list = [];
+            try {
+                list = AppletManager.getRunningInstancesForUuid(SHOW_DESKTOP_UUID) || [];
+            } catch (e) {
+                global.logError("hover-zoom test: could not list Show Desktop applets: " + e);
+            }
+            const byActor = new Map();
+            for (let [a, h] of this.hosts) if (a && a.actor) byActor.set(a.actor, h);
+            for (let sd of list) {
+                const h = this._neighborHost(sd, byActor);
+                if (!h) continue;
+                if (!want.has(h)) want.set(h, []);
+                want.get(h).push(sd);
+            }
+        }
+        for (let h of this.hosts.values()) {
+            try { h.setJoined(want.get(h) || []); } catch (e) { global.logError("hover-zoom test: " + e); }
+        }
+    }
+
+    _neighborHost(applet, byActor) {
+        const actor = applet && applet.actor;
+        const box = actor ? actor.get_parent() : null;
+        if (!box) return null;
+        const kids = box.get_children();
+        const i = kids.indexOf(actor);
+        if (i < 0) return null;
+        // The nearest shown applet on each side (hidden ones take no room).
+        const nearest = step => {
+            for (let j = i + step; j >= 0 && j < kids.length; j += step)
+                if (kids[j].visible) return kids[j];
+            return null;
+        };
+        for (let k of [nearest(-1), nearest(1)])
+            if (k && byActor.has(k)) return byActor.get(k);
+        return null;
     }
 
     _appletKeyChanged(prefix, key) {
