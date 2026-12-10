@@ -201,8 +201,8 @@ class ZoomLauncher {
         this._spunOver = false;
 
         const sf = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        const rest = applet.iconSize, zoom = applet.zoomSize;
-        this._builtFor = rest + "/" + zoom;
+        this._builtFor = applet.iconSize + "/" + applet.zoomSize;
+        const rest = this._restSize(), zoom = this._zoomSize();
 
         // How to switch between the panel-size and zoom-size drawings.
         const mode = applet.artworkMode;
@@ -365,7 +365,7 @@ class ZoomLauncher {
         if (this.ovSmall) this.ovSmall.destroy();
         if (this.ovBig) this.ovBig.destroy();
         this.ovSmall = null;
-        const rest = this.applet.iconSize, zoom = this.applet.zoomSize;
+        const rest = this._restSize(), zoom = this._zoomSize();
         if (this.blend === "fade" && !this._winIcon) {
             this.ovSmall = this._makeDrawing(rest);
             this.ovSmall.set_pivot_point(0, 0);
@@ -376,12 +376,29 @@ class ZoomLauncher {
         this.spinner.add_child(this.ovBig);   // on top of ovSmall
     }
 
-    // What the copy follows when the panel moves: the button (the applets'
-    // own click animations scale the icon), or the icon itself when the item
-    // measures by it (Window List: a theme's hover style can move the icon
-    // inside its button).
+    // What the copy follows when the panel moves: the button. Not the icon:
+    // the applets' click animations scale it, and on hover some applets and
+    // themes move it a pixel inside its button (Window List on Mint-Y), which
+    // the copy should not copy. The copy is placed on hover, before that.
     _followed() {
-        return this.item.measure ? this._measured() : this.actor;
+        return this.actor;
+    }
+
+    // Size of this icon at rest and zoomed. Joined applets can have their own
+    // icon size (a symbolic Menu icon is smaller): they zoom by the same
+    // percentage from their own size.
+    _restSize() {
+        try {
+            const s = this.item.ownSize ? this.item.ownSize() : 0;
+            if (s > 0) return s;
+        } catch (e) {}
+        return this.applet.iconSize;
+    }
+
+    _zoomSize() {
+        const a = this.applet, r = this._restSize();
+        if (r === a.iconSize) return a.zoomSize;
+        return Math.max(r, Math.round(r * a.zoomSize / a.iconSize));
     }
 
     // Where the panel icon is drawn: the applet's own icon inside its box when
@@ -987,7 +1004,7 @@ class ZoomLauncher {
 
         if (!this._setupOverlay(this._isTurning())) {
             const [w, h] = this._measured().get_transformed_size();
-            this._debug("no zoom: icon " + Math.round(w) + "x" + Math.round(h) + ", zoom " + a.zoomSize);
+            this._debug("no zoom: icon " + Math.round(w) + "x" + Math.round(h) + ", zoom " + this._zoomSize());
             return;
         }
         this.state = "in";
@@ -1012,7 +1029,7 @@ class ZoomLauncher {
         const a = this.applet;
         const ov = this.overlay;
         const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        const big = a.zoomSize * scaleFactor;
+        const big = this._zoomSize() * scaleFactor;
         this.lift = a.lift * scaleFactor;
         // Screen measurements can carry tiny floating-point errors (38.00001 px),
         // so work in whole pixels.
@@ -2884,6 +2901,7 @@ function oneIconItem(applet, host, fallbackName) {
         icon: applet._applet_icon_box || icon,
         // The box can be larger than the icon (Menu): place by the icon.
         measure: () => applet._applet_icon,
+        ownSize: () => applet._applet_icon ? applet._applet_icon.icon_size : 0,
         gicon: gicon,
         iconStyle: () => symbolicStyle(applet._applet_icon),
         name: tipText() || fallbackName,

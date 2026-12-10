@@ -229,6 +229,22 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## Test extension 0.28 – copy stays at the rest spot; Menu zooms by its own size
+- User: extension off -> WL icons don't move on hover. With it on, even with
+  the WL theme-hover switch on, they drop 1px. Screen recording (Spin, zoom
+  100 %): the copy is identical to the icon but 1px lower than the icon at
+  rest, for the whole zoom; snaps back when the zoom ends. 0.26 log: copy
+  placed exactly on the icon -> the real icon moves 1px down inside its
+  button while hovered (cause unknown), and since 0.25 the copy followed the
+  icon itself.
+- Fix: follow the button again (_followed = actor); measure the picture at
+  hover time (before the button re-lays out).
+- Menu: no extra lift any more, but at zoom 100 % it grew, and at larger
+  zooms it ended bigger than the others, with a jump. Its symbolic icon is
+  smaller than the host's icons, yet zoomed to the host's zoom size. Now each
+  icon has its own rest/zoom size (_restSize/_zoomSize; item.ownSize for
+  joined applets): zoom = own size x the host's zoom percentage.
+
 ## Test extension 0.27 – half-pixel centering
 - 0.26 debug log (WL, Spin, zoom 100 %): icon 43x43 at whole pixels, copy at
   exactly the same pixel. So the single-zoom 1px drop is not our placement:
