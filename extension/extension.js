@@ -2994,9 +2994,35 @@ function oneIconItem(applet, host, fallbackName) {
         const ic = applet._applet_icon;
         const r = host.restSize;
         if (!ic || r <= 0) return;
-        const thick = Math.floor(host._panelThicknessPx());
-        ic.set_icon_size(thick > 0 ? Math.min(r, thick) : r);
+        const room = roomFor();
+        ic.set_icon_size(room > 0 ? Math.min(r, room) : r);
         sized = true;
+    };
+    // The largest icon that fits inside the applet's button: the panel's
+    // thickness less the button's and the icon's padding and borders. A larger
+    // one would be pushed past the panel edge.
+    const roomFor = () => {
+        const thick = Math.floor(host._panelThicknessPx());
+        try {
+            const vert = host._isVertical();
+            const ab = applet.actor.get_allocation_box();
+            const full = vert ? ab.x2 - ab.x1 : ab.y2 - ab.y1;
+            if (full <= 0) return thick;
+            const node = applet.actor.get_theme_node();
+            const cb = node.get_content_box(ab);
+            let room = vert ? cb.x2 - cb.x1 : cb.y2 - cb.y1;
+            for (let a of [applet._applet_icon_box, applet._applet_icon]) {
+                if (!a) continue;
+                const n = a.get_theme_node();
+                room -= vert ? n.get_horizontal_padding() : n.get_vertical_padding();
+                room -= vert ? n.get_border_width(St.Side.LEFT) + n.get_border_width(St.Side.RIGHT)
+                             : n.get_border_width(St.Side.TOP) + n.get_border_width(St.Side.BOTTOM);
+            }
+            room = Math.floor(room / (global.ui_scale || 1));
+            return room > 0 ? (thick > 0 ? Math.min(room, thick) : room) : thick;
+        } catch (e) {
+            return thick;
+        }
     };
     const unsizeIcon = () => {
         const ic = applet._applet_icon;

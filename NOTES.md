@@ -229,6 +229,16 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## Test extension 0.31 – joined icons fit their button
+- 0.30 CONFIRMED: no WL drop (also other themes), Menu/Show Desktop no hop.
+  User found the trigger: panel icon size "Scale to panel size exactly"
+  (icon bigger than the button's content); "optimally" or fixed sizes don't.
+- New: host rest size above 100 % (Launchers poke out of the panel): Show
+  Desktop and Menu didn't grow, and dropped below the panel edge. They were
+  capped at the panel thickness, which doesn't fit inside the applet box
+  (padding). Now capped at the room inside the button: applet actor content
+  box less icon box / icon padding and borders (oneIconItem roomFor()).
+
 ## Test extension 0.30 – measure what is drawn (Slicer offset, pending relayout)
 - 0.29 logs settled both:
   - WL: icon 43 px, but the button's content (and the Cinnamon.Slicer box)
