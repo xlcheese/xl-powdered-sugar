@@ -376,6 +376,14 @@ class ZoomLauncher {
         this.spinner.add_child(this.ovBig);   // on top of ovSmall
     }
 
+    // What the copy follows when the panel moves: the button (the applets'
+    // own click animations scale the icon), or the icon itself when the item
+    // measures by it (Window List: a theme's hover style can move the icon
+    // inside its button).
+    _followed() {
+        return this.item.measure ? this._measured() : this.actor;
+    }
+
     // Where the panel icon is drawn: the applet's own icon inside its box when
     // it says so (Window List: the box can be a pixel taller than the icon).
     _measured() {
@@ -1015,6 +1023,8 @@ class ZoomLauncher {
             default:            px = 0.5; py = 1;   ox = x + w / 2 - big / 2; oy = y + h - big; break;
         }
         ox = Math.round(ox); oy = Math.round(oy);
+        this._debug("icon at " + x.toFixed(2) + "," + y.toFixed(2) + " size " + rw.toFixed(2) + "x" + rh.toFixed(2) +
+                    "; copy at " + ox + "," + oy);
         this.zoneRect = this._computeZoneRect(ox, oy, big, this.lift);
         this.hoverRect = this._computeHoverRect(ox, oy, big, this.lift);
 
@@ -1044,7 +1054,7 @@ class ZoomLauncher {
         }
         Main.uiGroup.set_child_above_sibling(ov, null);
         this._addBadges(ov, big, px, py, ox, oy);
-        this._anchor = this.actor.get_transformed_position();
+        this._anchor = this._followed().get_transformed_position();
         this._startFollow();
         this._keepUnder(ov);
         ov.show();
@@ -1142,7 +1152,7 @@ class ZoomLauncher {
 
     _follow() {
         if (!this.actor || !this.actor.mapped || !this._anchor) return;
-        const [x, y] = this.actor.get_transformed_position();
+        const [x, y] = this._followed().get_transformed_position();
         const dx = Math.round(x - this._anchor[0]), dy = Math.round(y - this._anchor[1]);
         if (!dx && !dy) return;
         this._anchor = [this._anchor[0] + dx, this._anchor[1] + dy];
@@ -2860,6 +2870,8 @@ function oneIconItem(applet, host, fallbackName) {
         actor: applet.actor,
         draggable: applet._draggable || null,
         icon: applet._applet_icon_box || icon,
+        // The box can be larger than the icon (Menu): place by the icon.
+        measure: () => applet._applet_icon,
         gicon: gicon,
         iconStyle: () => symbolicStyle(applet._applet_icon),
         name: tipText() || fallbackName,
