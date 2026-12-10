@@ -229,6 +229,16 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## Test extension 0.25 – Menu lift, WL shift (second try)
+- 0.24 tested: chains work (Menu/Show Desktop/Launchers, either order).
+- Menu icon looked lifted (more with more lift): its icon box is larger than
+  the icon. One-icon items now measure by _applet_icon (item.measure).
+- WL icons still shift ~1px down while zoomed, in every style. Likely the
+  theme's hover style (WL keeps it by default) moving the icon inside its
+  button, while the copy followed the button. Items with measure() now
+  follow the icon itself (_followed). Check: with the extension off, does a
+  WL icon move when hovered? Debug log now prints icon/copy positions.
+
 ## Test extension 0.24 – joined chain, WL 1px, window pictures
 - 0.23 tested: menu button works like Show Desktop.
 - Chain: Menu | Show Desktop | Launchers: both join the Launchers. A joining
