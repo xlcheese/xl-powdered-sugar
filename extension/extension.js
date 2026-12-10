@@ -248,6 +248,8 @@ class ZoomLauncher {
         }
         this.ovBig = new St.Icon({ icon_size: zoom });
         this._applyIcon(this.ovBig);
+        // Symbolic icons take their color from the theme: the panel icon's.
+        try { if (item.iconStyle) this.ovBig.style = item.iconStyle(); } catch (e) {}
         this._smoothWhenLoaded(this.ovBig);
         this.spinner.add_child(this.ovBig);   // on top of ovSmall
         Main.uiGroup.add_child(this.overlay);
@@ -882,6 +884,8 @@ class ZoomLauncher {
     zoomIn() {
         if (!this.overlay || this.applet.dragHold) return;
         if (this.state === "in") return;
+        // The applet's own big popup is open (a menu): stay out of its way.
+        try { if (this.item.blocked && this.item.blocked()) return; } catch (e) {}
         if (this.state === "idle") this._refreshIcon();
         // The panel's icon size changed under us: rebuild with the new sizes.
         if (this.state === "idle" && this.applet.iconSize + "/" + this.applet.zoomSize !== this._builtFor) {
@@ -1588,6 +1592,7 @@ class ZoomLauncher {
 
     fisheyeBegin() {
         if (!this.overlay || this.applet.dragHold) return false;
+        try { if (this.item.blocked && this.item.blocked()) return false; } catch (e) {}
         if (this.state === "in" || this.state === "out") {
             this._stopPoll();
             this._cancelAfterPaint();
@@ -1751,21 +1756,21 @@ class ZoomHost {
         this._nudge = null;
         this._syncId = 0;
         this._watched = new Map();   // actor -> [signal ids]
-        this._joined = [];           // one-icon applets next to this one (Show Desktop)
+        this._joined = [];           // [{ applet, make }]: one-icon applets next to this one
     }
 
     // One-icon applets that sit next to this applet and take its animations.
     setJoined(list) {
-        const same = list.length === this._joined.length && list.every(a => this._joined.includes(a));
-        if (same) return;
+        const has = j => this._joined.some(o => o.applet === j.applet);
+        if (list.length === this._joined.length && list.every(has)) return;
         this._joined = list.slice();
         this._queueSync();
     }
 
     _joinedSources() {
         return this._joined
-            .filter(a => a && a.actor && (a._applet_icon_box || a._applet_icon))
-            .map(a => [a, () => showDesktopItem(a, this)]);
+            .filter(j => j.applet && j.applet.actor && (j.applet._applet_icon_box || j.applet._applet_icon))
+            .map(j => [j.applet, () => j.make(j.applet, this)]);
     }
 
     // The panel's thickness in panel icon pixels (not scaled).
@@ -2735,11 +2740,20 @@ function groupItem(group) {
     };
 }
 
-// ---- Show Desktop (show-desktop@cinnamon.org), joined to the applet next to it ----
+// ---- One-icon applets joined to the zoomed applet next to them ---------------
+// Show Desktop, and the menu button of Cinnamon's Menu or Cinnamenu.
 
-const SHOW_DESKTOP_UUID = "show-desktop@cinnamon.org";
+// A symbolic icon is drawn in the theme's color for the panel icon: give the
+// zoomed copy the same color.
+function symbolicStyle(ic) {
+    try {
+        if (!ic || ic.get_icon_type() !== St.IconType.SYMBOLIC) return "";
+        const c = ic.get_theme_node().get_foreground_color();
+        return "color: rgba(" + c.red + "," + c.green + "," + c.blue + "," + (c.alpha / 255).toFixed(3) + ");";
+    } catch (e) { return ""; }
+}
 
-function showDesktopItem(applet, host) {
+function oneIconItem(applet, host, fallbackName) {
     const icon = applet._applet_icon;
     let gicon = icon ? icon.gicon : null;
     if (!gicon && icon && icon.icon_name) gicon = new Gio.ThemedIcon({ name: icon.icon_name });
@@ -2768,7 +2782,8 @@ function showDesktopItem(applet, host) {
         draggable: applet._draggable || null,
         icon: applet._applet_icon_box || icon,
         gicon: gicon,
-        name: tipText() || "Show Desktop",
+        iconStyle: () => symbolicStyle(applet._applet_icon),
+        name: tipText() || fallbackName,
         tipText: tipText,
         attach: (h) => {
             // Its tooltip would sit under the zoomed icon: ours rides on top.
@@ -2781,12 +2796,52 @@ function showDesktopItem(applet, host) {
         },
         launch: () => applet.on_applet_clicked(null),
         // A click on the zoomed part acts exactly like a click on the panel icon
-        // (the applet acts on press: left, middle and right).
+        // (applets act on press: left, middle and right).
         zonePress: (event) => applet._onButtonPressEvent(applet.actor, event),
         zoneRelease: () => {},
+        // Its right-click menu stays above the zoom.
         menu: () => applet._applet_context_menu || null
     };
 }
+
+function showDesktopItem(applet, host) {
+    return oneIconItem(applet, host, "Show Desktop");
+}
+
+// The menu button: the menu itself is large and opens right beside the icon,
+// so the zoom gets out of the way while it is open (and doesn't start then).
+function menuButtonItem(applet, host) {
+    const item = oneIconItem(applet, host, "Menu");
+    const menu = applet.menu;
+    const isOpen = () => !!(menu && menu.isOpen);
+    let openId = 0;
+    const attach = item.attach, detach = item.detach;
+    item.blocked = isOpen;
+    item.attach = (h) => {
+        attach(h);
+        if (!menu || typeof menu.connect !== "function") return;
+        openId = menu.connect("open-state-changed", (m, open) => {
+            if (!open) return;
+            const l = h._byKey ? h._byKey.get(applet) : null;
+            if (h._fe) h.fisheyeStop();
+            if (h._nudge) h.nudgeStop();
+            if (l) { l._hideTip(); l.zoomOut(); }
+        });
+    };
+    item.detach = () => {
+        if (openId) { try { menu.disconnect(openId); } catch (e) {} }
+        openId = 0;
+        detach();
+    };
+    return item;
+}
+
+// Applets that can join, each with its switch on the General page.
+const JOINABLE = [
+    { uuid: "show-desktop@cinnamon.org", key: "join-show-desktop", make: showDesktopItem },
+    { uuid: "menu@cinnamon.org", key: "join-menu", make: menuButtonItem },
+    { uuid: "Cinnamenu@json", key: "join-menu", make: menuButtonItem },
+];
 
 // Cinnamon applets we add the zoom to.
 const TARGETS = [
@@ -2811,7 +2866,8 @@ class ZoomExtension {
         for (let t of TARGETS)
             for (let key of APPLET_KEYS)
                 this.settings.connect("changed::" + t.prefix + key, () => this._appletKeyChanged(t.prefix, key));
-        this.settings.connect("changed::join-show-desktop", () => this._assignJoined());
+        for (let key of new Set(JOINABLE.map(j => j.key)))
+            this.settings.connect("changed::" + key, () => this._assignJoined());
 
         // Notice Panel Launchers applets being added or removed.
         for (let p of Main.panelManager.getPanels()) {
@@ -2926,24 +2982,25 @@ class ZoomExtension {
         this._assignJoined();
     }
 
-    // Show Desktop joins the zoomed applet right beside it in the same panel
-    // zone: the one before it (left, or above) if there are two.
+    // Show Desktop and the menu button join the zoomed applet right beside them
+    // in the same panel zone: the one before (left, or above) if there are two.
     _assignJoined() {
-        const want = new Map();     // host -> [Show Desktop applets]
-        if (this.settings.getValue("join-show-desktop")) {
+        const want = new Map();     // host -> [{ applet, make }]
+        const byActor = new Map();
+        for (let [a, h] of this.hosts) if (a && a.actor) byActor.set(a.actor, h);
+        for (let j of JOINABLE) {
+            if (!this.settings.getValue(j.key)) continue;
             let list = [];
             try {
-                list = AppletManager.getRunningInstancesForUuid(SHOW_DESKTOP_UUID) || [];
+                list = AppletManager.getRunningInstancesForUuid(j.uuid) || [];
             } catch (e) {
-                global.logError("hover-zoom test: could not list Show Desktop applets: " + e);
+                global.logError("hover-zoom test: could not list " + j.uuid + " applets: " + e);
             }
-            const byActor = new Map();
-            for (let [a, h] of this.hosts) if (a && a.actor) byActor.set(a.actor, h);
-            for (let sd of list) {
-                const h = this._neighborHost(sd, byActor);
+            for (let a of list) {
+                const h = this._neighborHost(a, byActor);
                 if (!h) continue;
                 if (!want.has(h)) want.set(h, []);
-                want.get(h).push(sd);
+                want.get(h).push({ applet: a, make: j.make });
             }
         }
         for (let h of this.hosts.values()) {

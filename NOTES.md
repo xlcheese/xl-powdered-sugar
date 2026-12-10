@@ -229,6 +229,19 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## Test extension 0.23 – menu button joins its neighbor; new name shown
+- 0.22 confirmed: Show Desktop animates with PL, GWL and WL.
+- metadata.json: name "xl-Powdered Sugar Animated Icons", new description
+  (UUID still the test one until the clean-up).
+- Join code generalized: JOINABLE list (uuid, switch key, item maker).
+  Show Desktop: join-show-desktop. Menu button: join-menu, for
+  menu@cinnamon.org and Cinnamenu@json (both TextIconApplets: icon only, the
+  label stays). oneIconItem() is the shared item; menuButtonItem adds:
+  - blocked(): no zoom/Fisheye while its menu (applet.menu) is open;
+  - on open-state-changed(open): Fisheye/neighbor lift stop, zoom out.
+- Symbolic icons (menu icons often are): the zoomed copy gets the panel
+  icon's theme color (item.iconStyle -> ovBig.style "color: ...").
+
 ## Test extension 0.22 – Show Desktop joins its neighbor
 - General page, new section "Other Applets": switch join-show-desktop
   (default off).

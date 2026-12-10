@@ -1,9 +1,9 @@
 {
     "uuid": "hover-zoom-extension-test@local",
-    "name": "Hover Zoom for Cinnamon's launchers and window list (test)",
-    "description": "Test: adds the Hover Zoom animations to Cinnamon's own Panel Launchers, Grouped Window List and Window List applets.",
+    "name": "xl-Powdered Sugar Animated Icons",
+    "description": "Hover and click animations for the icons of Cinnamon's Panel Launchers, Grouped Window List and Window List, and for Show Desktop and the menu button beside them.",
     "cinnamon-version": [
         "5.4"
     ],
-    "version": "0.22"
+    "version": "0.23"
 }
