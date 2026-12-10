@@ -18,6 +18,7 @@ const Gtk = imports.gi.Gtk;
 const GdkPixbuf = imports.gi.GdkPixbuf;
 const Clutter = imports.gi.Clutter;
 const Pango = imports.gi.Pango;
+const Cinnamon = imports.gi.Cinnamon;
 const DND = imports.ui.dnd;
 
 const POLL_MS = 40;          // pointer check interval while the pointer is off the panel icon
@@ -376,12 +377,16 @@ class ZoomLauncher {
         this.spinner.add_child(this.ovBig);   // on top of ovSmall
     }
 
-    // What the copy follows when the panel moves: the button. Not the icon:
-    // the applets' click animations scale it, and on hover some applets and
-    // themes move it a pixel inside its button (Window List on Mint-Y), which
-    // the copy should not copy. The copy is placed on hover, before that.
-    _followed() {
-        return this.actor;
+    // What the copy follows when the panel moves. Items that measure their
+    // picture: the picture (on hover the applet can lay it out anew, the Menu
+    // centers its new picture a moment later). Others: the button (the
+    // applets' own click animations scale the icon).
+    _followPos() {
+        if (this.item.measure) {
+            const r = this._picRect();
+            return [r.x, r.y];
+        }
+        return this.actor.get_transformed_position();
     }
 
     // Size of this icon at rest and zoomed. Joined applets can have their own
@@ -395,7 +400,7 @@ class ZoomLauncher {
                 const m = this._measured();
                 if (m !== this.iconBox && m.mapped) {
                     const sf = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-                    const w = Math.round(m.get_transformed_size()[0] / sf);
+                    const w = Math.round(this._picRect().w / sf);
                     if (w > 0) return w;
                 }
                 const s = this.item.ownSize();
@@ -433,7 +438,8 @@ class ZoomLauncher {
             return name + " " + x.toFixed(1) + "," + y.toFixed(1) + " " + w.toFixed(1) + "x" + h.toFixed(1) + pb;
         };
         this._debug("geom " + tag + ": " + f("button", this.actor) + " | " + f("box", this.iconBox) +
-                    " | " + f("pic", this._measured()) + " | hover " + this.actor.hover +
+                    " | " + f("pic", this._measured()) + " | drawn " + (r => r.x.toFixed(1) + "," + r.y.toFixed(1) + " " +
+                    r.w.toFixed(1) + "x" + r.h.toFixed(1))(this._picRect()) + " | hover " + this.actor.hover +
                     " pseudo '" + (this.actor.get_style_pseudo_class() || "") + "'");
     }
 
@@ -441,6 +447,55 @@ class ZoomLauncher {
         const a = this.applet, r = this._restSize();
         if (r === a.iconSize) return a.zoomSize;
         return Math.max(r, Math.round(r * a.zoomSize / a.iconSize));
+    }
+
+    // Where the panel icon's picture is drawn on screen: { x, y, w, h }.
+    // Read from allocations, which stay valid while a relayout is pending (a
+    // hover style change queues one; sizes would then read as preferred sizes).
+    _picRect() {
+        const rectOf = a => {
+            const [x, y] = a.get_transformed_position();
+            const [w, h] = a.get_transformed_size();
+            return { x, y, w, h };
+        };
+        let m = null;
+        try { m = this.item.measure ? this.item.measure() : null; } catch (e) {}
+        if (!m || !m.mapped) return rectOf(this.iconBox);
+        try {
+            const [mx, my] = m.get_transformed_position();
+            const mb = m.get_allocation_box();
+            let r = { x: mx, y: my, w: mb.x2 - mb.x1, h: mb.y2 - mb.y1 };
+            if (m instanceof St.Icon) {
+                // The picture inside. A symbolic icon gets a new picture when
+                // the hover style recolors it; until that one is laid out, it
+                // will be centered at its own size.
+                const pic = m.get_first_child();
+                if (pic && pic.has_allocation()) {
+                    const pb = pic.get_allocation_box();
+                    r = { x: mx + pb.x1, y: my + pb.y1, w: pb.x2 - pb.x1, h: pb.y2 - pb.y1 };
+                } else if (pic) {
+                    const [, , nw, nh] = pic.get_preferred_size();
+                    if (nw > 0 && nh > 0)
+                        r = { x: mx + Math.floor((r.w - nw) / 2), y: my + Math.floor((r.h - nh) / 2), w: nw, h: nh };
+                }
+            }
+            // A Cinnamon.Slicer draws its child moved to align it in the box:
+            // a child taller than the box is drawn higher (cinnamon-slicer.c).
+            for (let c = m, p = m.get_parent(); p && c !== this.actor; c = p, p = p.get_parent()) {
+                if (!(p instanceof Cinnamon.Slicer)) continue;
+                let xa = St.Align.MIDDLE, ya = St.Align.MIDDLE;
+                try { [xa, ya] = p.get_alignment(); } catch (e) {}
+                const f = a => a === St.Align.START ? 0 : a === St.Align.END ? 1 : 0.5;
+                const sb = p.get_allocation_box(), cb = c.get_allocation_box();
+                r.x += Math.trunc(0.5 + f(xa) * ((sb.x2 - sb.x1) - (cb.x2 - cb.x1)));
+                r.y += Math.trunc(0.5 + f(ya) * ((sb.y2 - sb.y1) - (cb.y2 - cb.y1)));
+                break;
+            }
+            if (r.w > 0 && r.h > 0) return r;
+        } catch (e) {
+            this._debug("picture measure failed: " + e);
+        }
+        return rectOf(this.iconBox);
     }
 
     // Where the panel icon is drawn: the applet's own icon inside its box when
@@ -1045,7 +1100,7 @@ class ZoomLauncher {
         }
 
         if (!this._setupOverlay(this._isTurning())) {
-            const [w, h] = this._measured().get_transformed_size();
+            const { w, h } = this._picRect();
             this._debug("no zoom: icon " + Math.round(w) + "x" + Math.round(h) + ", zoom " + this._zoomSize());
             return;
         }
@@ -1075,11 +1130,12 @@ class ZoomLauncher {
         this.lift = a.lift * scaleFactor;
         // Screen measurements can carry tiny floating-point errors (38.00001 px),
         // so work in whole pixels.
-        const [rw, rh] = this._measured().get_transformed_size();
+        const pr = this._picRect();
+        const rw = pr.w, rh = pr.h;
         const w = Math.round(rw), h = Math.round(rh);
         if (w <= 0 || big < w || (big === w && !allowSameSize && this.lift === 0)) return false;
 
-        const [x, y] = this._measured().get_transformed_position();
+        const x = pr.x, y = pr.y;
         let px, py, ox, oy;
         switch (a.orientation) {
             case St.Side.TOP:   px = 0.5; py = 0;   ox = x + w / 2 - big / 2; oy = y; break;
@@ -1137,7 +1193,7 @@ class ZoomLauncher {
         }
         Main.uiGroup.set_child_above_sibling(ov, null);
         this._addBadges(ov, big, px, py, ox, oy);
-        this._anchor = this._followed().get_transformed_position();
+        this._anchor = this._followPos();
         this._startFollow();
         this._keepUnder(ov);
         ov.show();
@@ -1235,7 +1291,7 @@ class ZoomLauncher {
 
     _follow() {
         if (!this.actor || !this.actor.mapped || !this._anchor) return;
-        const [x, y] = this._followed().get_transformed_position();
+        const [x, y] = this._followPos();
         const dx = Math.round(x - this._anchor[0]), dy = Math.round(y - this._anchor[1]);
         if (!dx && !dy) return;
         this._anchor = [this._anchor[0] + dx, this._anchor[1] + dy];
@@ -1551,8 +1607,8 @@ class ZoomLauncher {
             }
             return;
         }
-        const [bx, by] = this._measured().get_transformed_position();
-        const [bw, bh] = this._measured().get_transformed_size();
+        const br = this._picRect();
+        const bx = br.x, by = br.y, bw = br.w, bh = br.h;
         const rx = (p0[0] + px) / 2 - (bx + bw / 2);
         const ry = (p0[1] + py) / 2 - (by + bh / 2);
         const rlen = Math.hypot(rx, ry);
@@ -1747,8 +1803,7 @@ class ZoomLauncher {
         this.fe = 0;               // current share of the zoom, 0..1
         this.feBig = !this.ovSmall; // showing the large drawing?
         this.icon.opacity = 0;     // the copy shows the same picture
-        const [x, y] = this._measured().get_transformed_position();
-        const [w, h] = this._measured().get_transformed_size();
+        const { x, y, w, h } = this._picRect();
         this.center = this.applet._isVertical() ? y + h / 2 : x + w / 2;
         return true;
     }

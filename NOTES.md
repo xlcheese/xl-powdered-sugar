@@ -229,6 +229,27 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## Test extension 0.30 – measure what is drawn (Slicer offset, pending relayout)
+- 0.29 logs settled both:
+  - WL: icon 43 px, but the button's content (and the Cinnamon.Slicer box)
+    is 40 px tall. cinnamon-slicer.c paints its child translated by
+    (int)(0.5 + align * (box - child)) = -1 px and clips it to the box. That
+    paint offset is not in get_transformed_position: the real icon is drawn
+    1 px higher than reported; our copy was 1 px low.
+  - Menu: on hover, St recolors the symbolic icon -> a new picture actor, not
+    yet allocated at our setup (reads at the St.Icon's origin, 5 px high);
+    it is centered 200 ms later. Also: while a relayout is pending,
+    get_transformed_size returns preferred sizes (button 160x45 vs 81x42).
+- Fix: ZoomLauncher._picRect(): from allocation boxes (valid while a relayout
+  is pending); an St.Icon's picture by its allocation, or centered at its
+  preferred size when not laid out yet; plus the Slicer paint offset (any
+  Slicer ancestor up to the button). Used for placement, Fisheye centers,
+  Spin direction, rest size of joined items, and follow (items with
+  measure() follow the picture again; others the button).
+- Note: in WL the real icon is clipped to the 40 px box (top 1 px, bottom
+  2 px); the copy shows the whole icon. Possible later: cap WL rest size at
+  the button's content height.
+
 ## Test extension 0.29 – Menu by its drawn size; WL geometry logging
 - 0.28: WL still 1px down (zoom starts as soon as the pointer touches the
   button, which is wanted). Menu no longer zooms at 100 %, but looks lifted
