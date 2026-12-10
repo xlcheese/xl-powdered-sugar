@@ -229,6 +229,22 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## Test extension 0.24 – joined chain, WL 1px, window pictures
+- 0.23 tested: menu button works like Show Desktop.
+- Chain: Menu | Show Desktop | Launchers: both join the Launchers. A joining
+  applet reaches a host through other joining applets (switch on) in the
+  same zone box; any other shown applet ends the search. Left/above first.
+- Window List, Spin: the copy sat 1px lower than the panel icon. The WL icon
+  box (Slicer) can be taller than its icon; the copy was bottom-aligned to
+  the box. WL item now has measure() = the icon itself; every placement
+  measurement goes through ZoomLauncher._measured().
+- Our own settings window (xl icon set from a file) zoomed as a gear: the
+  panel shows the window's own picture (not an St.Icon, so no gicon) and we
+  fell back to the app's icon. WL/GWL items: hasWindowIcon()/windowIcon(size)
+  -> app.create_icon_texture_for_window(zoomSize, window), a sharp copy that
+  follows the window's icon. _buildDrawings/_makeDrawing make the drawings;
+  _refreshIcon (at hover, idle) rebuilds them when the kind changes.
+
 ## Test extension 0.23 – menu button joins its neighbor; new name shown
 - 0.22 confirmed: Show Desktop animates with PL, GWL and WL.
 - metadata.json: name "xl-Powdered Sugar Animated Icons", new description

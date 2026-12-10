@@ -207,7 +207,12 @@ class ZoomLauncher {
         // How to switch between the panel-size and zoom-size drawings.
         const mode = applet.artworkMode;
         this.matchArtwork = mode === "match";
-        if (mode === "fade") this.blend = "fade";
+        // The panel shows the window's own picture (no themed icon to draw it
+        // larger from): the applet draws that picture for us at zoom size.
+        this._winIcon = false;
+        try { this._winIcon = !!(item.hasWindowIcon && item.hasWindowIcon()); } catch (e) {}
+        if (this._winIcon) this.blend = "instant";
+        else if (mode === "fade") this.blend = "fade";
         else if (mode === "instant" || mode === "match") this.blend = "instant";
         else this.blend = this._analyseArtwork(rest, zoom, sf);
 
@@ -240,18 +245,8 @@ class ZoomLauncher {
         this._clickId = 0;
         this._ripple = null;
         this.ovSmall = null;
-        if (this.blend === "fade") {
-            this.ovSmall = new St.Icon({ icon_size: rest });
-            this._applyIcon(this.ovSmall);
-            this.ovSmall.set_pivot_point(0, 0);
-            this.spinner.add_child(this.ovSmall);
-        }
-        this.ovBig = new St.Icon({ icon_size: zoom });
-        this._applyIcon(this.ovBig);
-        // Symbolic icons take their color from the theme: the panel icon's.
-        try { if (item.iconStyle) this.ovBig.style = item.iconStyle(); } catch (e) {}
-        this._smoothWhenLoaded(this.ovBig);
-        this.spinner.add_child(this.ovBig);   // on top of ovSmall
+        this.ovBig = null;
+        this._buildDrawings();
         Main.uiGroup.add_child(this.overlay);
 
         this.overlay.connect("transitions-completed", () => {
@@ -348,10 +343,66 @@ class ZoomLauncher {
         }
     }
 
+    // One drawing of the icon at the given size.
+    _makeDrawing(size) {
+        let a = null;
+        if (this._winIcon) {
+            try { a = this.item.windowIcon(size); } catch (e) { a = null; }
+            if (a && !(a instanceof St.Icon)) a.set_size(size, size);
+        }
+        if (!a) {
+            a = new St.Icon({ icon_size: size });
+            this._applyIcon(a);
+            // Symbolic icons take their color from the theme: the panel icon's.
+            try { if (this.item.iconStyle) a.style = this.item.iconStyle(); } catch (e) {}
+        }
+        return a;
+    }
+
+    // The zoom-size drawing (ovBig) and, when the drawings differ, the
+    // panel-size one (ovSmall), inside the spinner.
+    _buildDrawings() {
+        if (this.ovSmall) this.ovSmall.destroy();
+        if (this.ovBig) this.ovBig.destroy();
+        this.ovSmall = null;
+        const rest = this.applet.iconSize, zoom = this.applet.zoomSize;
+        if (this.blend === "fade" && !this._winIcon) {
+            this.ovSmall = this._makeDrawing(rest);
+            this.ovSmall.set_pivot_point(0, 0);
+            this.spinner.add_child(this.ovSmall);
+        }
+        this.ovBig = this._makeDrawing(zoom);
+        this._smoothWhenLoaded(this.ovBig);
+        this.spinner.add_child(this.ovBig);   // on top of ovSmall
+    }
+
+    // Where the panel icon is drawn: the applet's own icon inside its box when
+    // it says so (Window List: the box can be a pixel taller than the icon).
+    _measured() {
+        try {
+            const m = this.item.measure ? this.item.measure() : null;
+            if (m && m.mapped && m.width > 0 && m.height > 0) return m;
+        } catch (e) {}
+        return this.iconBox;
+    }
+
     // The applet can swap an icon's picture after we attached (GWL: a new
     // window's icon arrives a moment later): use the picture it shows now.
     _refreshIcon() {
-        if (!this.item.liveGicon || !this.ovBig) return;
+        if (!this.ovBig) return;
+        let win = false;
+        try { win = !!(this.item.hasWindowIcon && this.item.hasWindowIcon()); } catch (e) {}
+        if (win !== this._winIcon) {
+            this._debug("icon picture changed (" + (win ? "window's own" : "themed") + "): new zoom drawings");
+            this._winIcon = win;
+            if (win) this.blend = "instant";
+            if (!win && this.item.liveGicon) {
+                try { this.gicon = this.item.liveGicon() || this.gicon; } catch (e) {}
+            }
+            this._buildDrawings();
+            return;
+        }
+        if (win || !this.item.liveGicon) return;   // a window picture follows the window
         let g = null;
         let same = false;
         try {
@@ -921,7 +972,7 @@ class ZoomLauncher {
         }
 
         if (!this._setupOverlay(this._isTurning())) {
-            const [w, h] = this.iconBox.get_transformed_size();
+            const [w, h] = this._measured().get_transformed_size();
             this._debug("no zoom: icon " + Math.round(w) + "x" + Math.round(h) + ", zoom " + a.zoomSize);
             return;
         }
@@ -951,11 +1002,11 @@ class ZoomLauncher {
         this.lift = a.lift * scaleFactor;
         // Screen measurements can carry tiny floating-point errors (38.00001 px),
         // so work in whole pixels.
-        const [rw, rh] = this.iconBox.get_transformed_size();
+        const [rw, rh] = this._measured().get_transformed_size();
         const w = Math.round(rw), h = Math.round(rh);
         if (w <= 0 || big < w || (big === w && !allowSameSize && this.lift === 0)) return false;
 
-        const [x, y] = this.iconBox.get_transformed_position();
+        const [x, y] = this._measured().get_transformed_position();
         let px, py, ox, oy;
         switch (a.orientation) {
             case St.Side.TOP:   px = 0.5; py = 0;   ox = x + w / 2 - big / 2; oy = y; break;
@@ -1407,8 +1458,8 @@ class ZoomLauncher {
             }
             return;
         }
-        const [bx, by] = this.iconBox.get_transformed_position();
-        const [bw, bh] = this.iconBox.get_transformed_size();
+        const [bx, by] = this._measured().get_transformed_position();
+        const [bw, bh] = this._measured().get_transformed_size();
         const rx = (p0[0] + px) / 2 - (bx + bw / 2);
         const ry = (p0[1] + py) / 2 - (by + bh / 2);
         const rlen = Math.hypot(rx, ry);
@@ -1603,8 +1654,8 @@ class ZoomLauncher {
         this.fe = 0;               // current share of the zoom, 0..1
         this.feBig = !this.ovSmall; // showing the large drawing?
         this.icon.opacity = 0;     // the copy shows the same picture
-        const [x, y] = this.iconBox.get_transformed_position();
-        const [w, h] = this.iconBox.get_transformed_size();
+        const [x, y] = this._measured().get_transformed_position();
+        const [w, h] = this._measured().get_transformed_size();
         this.center = this.applet._isVertical() ? y + h / 2 : x + w / 2;
         return true;
     }
@@ -2650,13 +2701,31 @@ class WindowListHost extends ZoomHost {
 }
 
 // One Window List button. Only its icon zooms; the title stays in the panel.
-function windowListItem(btn) {
-    const child = btn._iconBox.get_child ? btn._iconBox.get_child() : null;
-    let gicon = child && child.gicon ? child.gicon : null;
+// The icon a Slicer box shows: its themed picture, or null when it shows a
+// window's own picture (not an St.Icon) or nothing.
+function boxGicon(box) {
+    const child = box && box.get_child ? box.get_child() : null;
+    if (!(child instanceof St.Icon)) return null;
+    if (child.gicon) return child.gicon;
+    return child.icon_name ? new Gio.ThemedIcon({ name: child.icon_name }) : null;
+}
+
+function boxHasWindowIcon(box) {
+    const child = box && box.get_child ? box.get_child() : null;
+    return !!child && !(child instanceof St.Icon);
+}
+
+function wlGicon(btn) {
+    let gicon = boxGicon(btn._iconBox);
     if (!gicon && btn.app) {
         const info = btn.app.get_app_info ? btn.app.get_app_info() : null;
         if (info) gicon = info.get_icon();
     }
+    return gicon;
+}
+
+function windowListItem(btn) {
+    const gicon = wlGicon(btn);
     const title = () => {
         try { return btn.metaWindow.get_title() || ""; } catch (e) { return ""; }
     };
@@ -2673,7 +2742,12 @@ function windowListItem(btn) {
         actor: btn.actor,
         draggable: btn._draggable || null,
         icon: btn._iconBox,          // the applet swaps the icon inside; the box stays
+        // The box can be a pixel taller than the icon it holds: place by the icon.
+        measure: () => btn._iconBox.get_child(),
         gicon: gicon,
+        liveGicon: () => wlGicon(btn),
+        hasWindowIcon: () => boxHasWindowIcon(btn._iconBox),
+        windowIcon: (size) => btn.app ? btn.app.create_icon_texture_for_window(size, btn.metaWindow) : null,
         name: title(),
         tipText: title,              // window titles change
         tipWanted: () => btn._applet.windowHover === "title",
@@ -2694,8 +2768,7 @@ function windowListItem(btn) {
 }
 
 function groupGicon(group) {
-    const child = group.iconBox && group.iconBox.get_child ? group.iconBox.get_child() : null;
-    let gicon = child && child.gicon ? child.gicon : null;
+    let gicon = boxGicon(group.iconBox);
     const info = group.groupState ? group.groupState.appInfo : null;
     if (!gicon && info) gicon = info.get_icon();
     return gicon;
@@ -2709,6 +2782,12 @@ function groupItem(group) {
         icon: group.iconBox,         // the applet swaps the icon inside; the box stays
         gicon: gicon,
         liveGicon: () => groupGicon(group),
+        hasWindowIcon: () => boxHasWindowIcon(group.iconBox),
+        windowIcon: (size) => {
+            const st = group.groupState;
+            const win = st.lastFocused || (st.metaWindows || [])[0];
+            return st.app && win ? st.app.create_icon_texture_for_window(size, win) : null;
+        },
         name: group.groupState.appName || "",
         // Its name tooltip (shown for apps without windows) would sit under the
         // zoomed icon: ours rides on top instead. Apps with windows show thumbnails.
@@ -2988,6 +3067,7 @@ class ZoomExtension {
         const want = new Map();     // host -> [{ applet, make }]
         const byActor = new Map();
         for (let [a, h] of this.hosts) if (a && a.actor) byActor.set(a.actor, h);
+        const joining = [];         // [applet, make]
         for (let j of JOINABLE) {
             if (!this.settings.getValue(j.key)) continue;
             let list = [];
@@ -2996,34 +3076,41 @@ class ZoomExtension {
             } catch (e) {
                 global.logError("hover-zoom test: could not list " + j.uuid + " applets: " + e);
             }
-            for (let a of list) {
-                const h = this._neighborHost(a, byActor);
-                if (!h) continue;
-                if (!want.has(h)) want.set(h, []);
-                want.get(h).push({ applet: a, make: j.make });
-            }
+            for (let a of list) if (a && a.actor) joining.push([a, j.make]);
+        }
+        // Joining applets side by side form a chain: Menu, Show Desktop,
+        // Launchers all join the Launchers.
+        const chain = new Set(joining.map(([a]) => a.actor));
+        for (let [a, make] of joining) {
+            const h = this._neighborHost(a, byActor, chain);
+            if (!h) continue;
+            if (!want.has(h)) want.set(h, []);
+            want.get(h).push({ applet: a, make: make });
         }
         for (let h of this.hosts.values()) {
             try { h.setJoined(want.get(h) || []); } catch (e) { global.logError("hover-zoom test: " + e); }
         }
     }
 
-    _neighborHost(applet, byActor) {
+    // The zoomed applet reached from this one through shown applets on one
+    // side, passing over other joining applets (chain); the side before first.
+    _neighborHost(applet, byActor, chain) {
         const actor = applet && applet.actor;
         const box = actor ? actor.get_parent() : null;
         if (!box) return null;
         const kids = box.get_children();
         const i = kids.indexOf(actor);
         if (i < 0) return null;
-        // The nearest shown applet on each side (hidden ones take no room).
-        const nearest = step => {
-            for (let j = i + step; j >= 0 && j < kids.length; j += step)
-                if (kids[j].visible) return kids[j];
+        const reach = step => {
+            for (let j = i + step; j >= 0 && j < kids.length; j += step) {
+                const k = kids[j];
+                if (!k.visible) continue;              // hidden ones take no room
+                if (byActor.has(k)) return byActor.get(k);
+                if (!chain.has(k)) return null;        // any other applet ends it
+            }
             return null;
         };
-        for (let k of [nearest(-1), nearest(1)])
-            if (k && byActor.has(k)) return byActor.get(k);
-        return null;
+        return reach(-1) || reach(1);
     }
 
     _appletKeyChanged(prefix, key) {

@@ -609,12 +609,12 @@
         "type": "switch",
         "default": false,
         "description": "Animate Show Desktop with the applet next to it",
-        "tooltip": "Show Desktop takes the animations of the Panel Launchers, Grouped Window List or Window List applet right beside it in the same part of the panel. Between two of them, it joins the one on its left (or above it)."
+        "tooltip": "Show Desktop takes the animations of the Panel Launchers, Grouped Window List or Window List applet beside it in the same part of the panel. Another joined applet (the menu button) may sit between them. With one on each side, it joins the one on its left (or above it)."
     },
     "join-menu": {
         "type": "switch",
         "default": false,
         "description": "Animate the menu button with the applet next to it",
-        "tooltip": "The button of Cinnamon's Menu or of Cinnamenu takes the animations of the Panel Launchers, Grouped Window List or Window List applet right beside it in the same part of the panel. Between two of them, it joins the one on its left (or above it). While the menu is open, the button stays still."
+        "tooltip": "The button of Cinnamon's Menu or of Cinnamenu takes the animations of the Panel Launchers, Grouped Window List or Window List applet beside it in the same part of the panel. Another joined applet (Show Desktop) may sit between them. With one on each side, it joins the one on its left (or above it). While the menu is open, the button stays still."
     }
 }
