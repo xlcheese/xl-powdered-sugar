@@ -229,6 +229,17 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 0.38 – newly added applets get the animations
+- User: a newly added applet stayed plain until its switch was turned off and
+  on. _scan ran once, at idle after the panel box's actor-added, often before
+  the new applet was ready (t.ready false or not yet listed), and nothing
+  scanned again.
+- Now _queueScan scans at idle and again at 0.5 s, 1.5 s and 4 s
+  (SCAN_RETRY_MS). Also scans on global.settings changed::enabled-applets
+  (covers new panels and applets moved between zones).
+- setJoined re-syncs when a joined applet (Show Desktop, Menu) finishes
+  building its icon after it was first seen (_joinedReady count).
+
 ## 0.37 – wording pass, translations ready
 - 0.36 CONFIRMED: Fisheye sharp on the beta (X11 and Wayland).
 - Wording reviewed by the user (WORDING.md): "Animate the icons of the ...

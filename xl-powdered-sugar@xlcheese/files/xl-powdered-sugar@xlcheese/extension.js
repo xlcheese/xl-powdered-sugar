@@ -25,6 +25,7 @@ Gettext.bindtextdomain(UUID, GLib.get_home_dir() + "/.local/share/locale");
 function _(str) { return Gettext.dgettext(UUID, str); }
 
 const LOG = "xl-Powdered Sugar: ";
+const SCAN_RETRY_MS = [0, 500, 1500, 4000];   // look for new applets again after these times
 function logError(e) { global.logError(LOG + e); }
 
 const POLL_MS = 40;          // pointer check interval while the pointer is off the panel icon
@@ -1904,8 +1905,12 @@ class ZoomHost {
     // One-icon applets that sit next to this applet and take its animations.
     setJoined(list) {
         const has = j => this._joined.some(o => o.applet === j.applet);
-        if (list.length === this._joined.length && list.every(has)) return;
+        const same = list.length === this._joined.length && list.every(has);
         this._joined = list.slice();
+        // Also sync when a joined applet has finished building its icon since.
+        const ready = this._joinedSources().length;
+        if (same && ready === this._joinedReady) return;
+        this._joinedReady = ready;
         this._queueSync();
     }
 
@@ -2830,7 +2835,8 @@ class ZoomExtension {
         this.meta = meta;
         this.hosts = new Map();
         this._panelIds = [];
-        this._scanId = 0;
+        this._scanIds = [];
+        this._appletsId = 0;
     }
 
     enable() {
@@ -2844,7 +2850,8 @@ class ZoomExtension {
         for (let key of new Set(JOINABLE.map(j => j.key)))
             this.settings.connect("changed::" + key, () => this._assignJoined());
 
-        // Notice Panel Launchers applets being added or removed.
+        // Notice applets being added, removed or moved, also on new panels.
+        this._appletsId = global.settings.connect("changed::enabled-applets", () => this._queueScan());
         for (let p of Main.panelManager.getPanels()) {
             if (!p) continue;
             for (let box of [p._leftBox, p._centerBox, p._rightBox]) {
@@ -2923,13 +2930,25 @@ class ZoomExtension {
             if (l !== held) l._onHover();
     }
 
+    // Look for applets again once the panel is idle, and a few more times
+    // after that: a newly added applet builds its icons a moment later.
     _queueScan() {
-        if (this._scanId) return;
-        this._scanId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-            this._scanId = 0;
-            this._scan();
-            return GLib.SOURCE_REMOVE;
+        this._cancelScans();
+        this._scanIds = SCAN_RETRY_MS.map(ms => {
+            const run = () => {
+                this._scanIds = this._scanIds.filter(x => x !== id);
+                this._scan();
+                return GLib.SOURCE_REMOVE;
+            };
+            const id = ms === 0 ? GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, run)
+                                : GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, run);
+            return id;
         });
+    }
+
+    _cancelScans() {
+        for (let id of (this._scanIds || [])) GLib.source_remove(id);
+        this._scanIds = [];
     }
 
     _scan() {
@@ -3036,8 +3055,9 @@ class ZoomExtension {
         this._dragMonitor = null;
         if (this._dragPollId) GLib.source_remove(this._dragPollId);
         this._dragPollId = 0;
-        if (this._scanId) GLib.source_remove(this._scanId);
-        this._scanId = 0;
+        this._cancelScans();
+        if (this._appletsId) global.settings.disconnect(this._appletsId);
+        this._appletsId = 0;
         for (let [box, id] of this._panelIds) {
             try { box.disconnect(id); } catch (e) {}
         }
