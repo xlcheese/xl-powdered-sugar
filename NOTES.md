@@ -230,7 +230,7 @@
   required; README.md optional and shown on the site.
 
 ## 0.34 – joins reach across separators
-- 0.33 tested on Mint 22.3 beta-next (Cinnamon 6.8.6) in a VM: works.
+- 0.33 tested on the Mint beta (Cinnamon 6.8.6) in a VM: works.
   Without 3D in the VM (llvmpipe) Cinnamon turns animations off: eased parts
   (grow, Flip) jump to the end, timer-driven Spin still runs. With 3D on, all
   fine (click animations, Flip, Show Desktop join).
