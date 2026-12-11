@@ -229,6 +229,12 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 0.45 – 0.44 undone
+- User: 0.44 a step back: growth grainy (1 px steps) when moving slowly,
+  some border wiggle left. extension.js back to 0.43. The slight edge
+  shimmer of a slowly scaled sharp border is accepted (sub-pixel resampling,
+  inherent to smooth scaling).
+
 ## 0.44 – Fisheye and neighbor lift on whole pixels
 - 0.43: flash gone (CONFIRMED).
 - Slow Fisheye: icon borders wiggled (gear tile worst, GIMP some). Each

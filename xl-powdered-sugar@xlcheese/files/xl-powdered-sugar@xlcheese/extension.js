@@ -1845,40 +1845,19 @@ class ZoomLauncher {
         return true;
     }
 
-    // Grow the copy to share f of the zoom (Fisheye, neighbor lift: driven
-    // frame by frame, often slowly). Whole-pixel sizes, and edges on the same
-    // pixel grid as the panel icon: in-between sizes and positions made sharp
-    // edges shimmer as the icon grew.
-    _setGrowth(f) {
-        const ov = this.overlay;
-        const big = ov.width;
-        let s = this.startScale + (1 - this.startScale) * f;
-        if (big > 0) s = Math.max(1, Math.round(big * s)) / big;
-        ov.set_scale(s, s);
-        const l = this.lift * f;
-        let tx = 0, ty = 0;
-        switch (this.applet.orientation) {
-            case St.Side.TOP:   ty = l; break;
-            case St.Side.LEFT:  tx = l; break;
-            case St.Side.RIGHT: tx = -l; break;
-            default:            ty = -l; break;
-        }
-        if (big > 0) {
-            const [px, py] = ov.get_pivot_point();
-            // How far the left / top edge moved from where it is at rest.
-            const dx = px * big * (this.startScale - s) + tx;
-            const dy = py * big * (this.startScale - s) + ty;
-            tx += Math.round(dx) - dx;
-            ty += Math.round(dy) - dy;
-        }
-        ov.translation_x = tx;
-        ov.translation_y = ty;
-    }
-
     fisheyeSet(f) {
         if (this.state !== "fisheye") return;
         this.fe = f;
-        this._setGrowth(f);
+        const ov = this.overlay;
+        const s = this.startScale + (1 - this.startScale) * f;
+        ov.set_scale(s, s);
+        const l = this.lift * f;
+        switch (this.applet.orientation) {
+            case St.Side.TOP:   ov.translation_y = l; break;
+            case St.Side.LEFT:  ov.translation_x = l; break;
+            case St.Side.RIGHT: ov.translation_x = -l; break;
+            default:            ov.translation_y = -l; break;
+        }
         // Switch drawings with a short cross-fade as soon as the icon starts
         // to grow, as the other styles do.
         if (this.ovSmall) {
@@ -1929,7 +1908,16 @@ class ZoomLauncher {
     nudgeSet(f) {
         if (this.state !== "nudge") return;
         this.nf = f;
-        this._setGrowth(f);
+        const ov = this.overlay;
+        const s = this.startScale + (1 - this.startScale) * f;
+        ov.set_scale(s, s);
+        const l = this.lift * f;
+        switch (this.applet.orientation) {
+            case St.Side.TOP:   ov.translation_y = l; break;
+            case St.Side.LEFT:  ov.translation_x = l; break;
+            case St.Side.RIGHT: ov.translation_x = -l; break;
+            default:            ov.translation_y = -l; break;
+        }
     }
 
     nudgeEnd() {
