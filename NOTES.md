@@ -229,6 +229,21 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## Test extension 0.32 – icon size at rest removed (Panel settings decide)
+- 0.31: Show Desktop/Menu still dropped below the panel once Launchers' rest
+  size poked out of the panel, even with their join switches off: oversized
+  icons make the panel zone box taller than the panel, and every applet in
+  that zone is re-centered in it. Inherent to oversized rest icons.
+- Decision (user + me): drop the rest-size feature. The panel's own icon size
+  (Panel settings) is used for every icon; zoom and lift still go past the
+  panel on hover. More consistent, less reaching into the applets, easier
+  for Spices review.
+- Done: pl-/gwl-/wl-icon-scale removed from the schema and APPLET_KEYS;
+  ZoomHost.restSize returns 0. Spacing stays.
+- Clean-up round: remove the now-dead sizing code (PL launcher prototype
+  patch and _edgeAlign, GWL setActorAttributes size part, WL icon size,
+  joined items' sizeIcon/roomFor), keeping what Spacing needs.
+
 ## Test extension 0.31 – joined icons fit their button
 - 0.30 CONFIRMED: no WL drop (also other themes), Menu/Show Desktop no hop.
   User found the trigger: panel icon size "Scale to panel size exactly"

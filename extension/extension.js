@@ -1929,7 +1929,7 @@ class ZoomLauncher {
 // Settings each applet has its own copy of, on its own page: "pl-speed",
 // "gwl-speed"... (the host's prefix + the key).
 const APPLET_KEYS = ["enabled", "zoom-style", "speed", "fisheye-reach", "zoom-percent",
-                     "lift", "neighbor-lift", "icon-scale", "spacing", "hide-theme-hover"];
+                     "lift", "neighbor-lift", "spacing", "hide-theme-hover"];
 // Read at click time: no rebuild needed.
 //   click-style
 
@@ -2016,14 +2016,11 @@ class ZoomHost {
     get speed() { return this._get("speed"); }
     get fisheyeReach() { return this._get("fisheye-reach"); }
     get neighborLift() { return this._get("neighbor-lift"); }
-    // Icon size at rest, in px, from the percentage of the applet's own (panel)
-    // size; 0 at 100 % (nothing changed).
-    get restSize() {
-        const pct = this._get("icon-scale") || 100;
-        if (pct === 100) return 0;
-        const base = this._baseIconSize();
-        return base > 0 ? Math.max(8, Math.round(base * pct / 100)) : 0;
-    }
+    // Icon size at rest: always the panel's own (Panel settings). The setting
+    // to change it was removed in 0.32 (icons larger than the panel made the
+    // panel zone taller, so other applets in it dropped). 0 = unchanged; the
+    // sizing code is kept until the clean-up.
+    get restSize() { return 0; }
     _baseIconSize() { return 0; }
     get spacingExtra() { return Math.max(0, this._get("spacing") || 0); }
     get clickStyle() { return String(this._get("click-style") || "press"); }
@@ -3295,7 +3292,7 @@ class ZoomExtension {
         for (let h of this.hosts.values()) {
             if (h.prefix !== prefix) continue;
             try {
-                if (key === "icon-scale" || key === "spacing") h._applySizes();
+                if (key === "spacing") h._applySizes();
                 h._rebuild();
             } catch (e) { global.logError("hover-zoom test: " + e); }
         }

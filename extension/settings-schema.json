@@ -40,7 +40,6 @@
                 "pl-zoom-percent",
                 "pl-lift",
                 "pl-neighbor-lift",
-                "pl-icon-scale",
                 "pl-spacing"
             ]
         },
@@ -77,7 +76,6 @@
                 "gwl-zoom-percent",
                 "gwl-lift",
                 "gwl-neighbor-lift",
-                "gwl-icon-scale",
                 "gwl-spacing"
             ]
         },
@@ -168,7 +166,6 @@
                 "wl-zoom-percent",
                 "wl-lift",
                 "wl-neighbor-lift",
-                "wl-icon-scale",
                 "wl-spacing"
             ]
         }
@@ -415,28 +412,6 @@
         "type": "generic",
         "default": 0
     },
-    "pl-icon-scale": {
-        "type": "spinbutton",
-        "default": 100,
-        "min": 50,
-        "max": 250,
-        "step": 5,
-        "units": "%",
-        "description": "Icon size at rest",
-        "tooltip": "100% is the size the panel gives this applet's icons. Smaller or larger scales from there and follows the panel if it changes. Above the panel's size the icons poke out past the panel edge.",
-        "dependency": "pl-enabled"
-    },
-    "gwl-icon-scale": {
-        "type": "spinbutton",
-        "default": 100,
-        "min": 50,
-        "max": 250,
-        "step": 5,
-        "units": "%",
-        "description": "Icon size at rest",
-        "tooltip": "100% is the size the panel gives this applet's icons. Smaller or larger scales from there and follows the panel if it changes. Grouped Window List can't draw icons past the panel edge, so larger sizes stop at what the panel holds.",
-        "dependency": "gwl-enabled"
-    },
     "pl-click-style": {
         "type": "custom",
         "file": "style_picker.py",
@@ -563,17 +538,6 @@
         "units": "px",
         "description": "Extra space between icons",
         "tooltip": "Added to the theme's own spacing. Gives large zooms some elbow room.",
-        "dependency": "wl-enabled"
-    },
-    "wl-icon-scale": {
-        "type": "spinbutton",
-        "default": 100,
-        "min": 50,
-        "max": 250,
-        "step": 5,
-        "units": "%",
-        "description": "Icon size at rest",
-        "tooltip": "100% is the size the panel gives this applet's icons. Smaller or larger scales from there and follows the panel if it changes. Window List can't draw icons past the panel edge, so larger sizes stop at what the panel holds.",
         "dependency": "wl-enabled"
     },
     "wl-click-style": {
