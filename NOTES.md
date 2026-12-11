@@ -229,6 +229,19 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 0.34 – joins reach across separators
+- 0.33 tested on Mint 22.3 beta-next (Cinnamon 6.8.6) in a VM: works.
+  Without 3D in the VM (llvmpipe) Cinnamon turns animations off: eased parts
+  (grow, Flip) jump to the end, timer-driven Spin still runs. With 3D on, all
+  fine (click animations, Flip, Show Desktop join).
+- Mint's new default panel has a separator@cinnamon.org between the menu and
+  the window list, which ended the join. Separator and spacer applets now
+  count as part of the chain (PASS_OVER).
+- metadata cinnamon-version: 5.4, 6.8.
+- Open question: follow Cinnamon's Effects off switch (turn all our
+  animations off then)? Now half and half: Clutter-eased parts obey it,
+  timer-driven ones don't.
+
 ## 0.33 – Spices clean-up, stage 1 (final ID xl-powdered-sugar@xlcheese)
 - New UUID xl-powdered-sugar@xlcheese: a new entry in Extensions with fresh
   settings. Turn off and remove hover-zoom-extension-test@local.

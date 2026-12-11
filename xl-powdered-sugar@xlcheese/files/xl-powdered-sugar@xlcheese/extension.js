@@ -2802,6 +2802,10 @@ const JOINABLE = [
     { uuid: "Cinnamenu@json", key: "join-menu", make: menuButtonItem },
 ];
 
+// Decoration-only applets a join reaches across (Mint puts a separator
+// between the menu and the window list).
+const PASS_OVER = ["separator@cinnamon.org", "spacer@cinnamon.org"];
+
 // Cinnamon applets we add the zoom to.
 const TARGETS = [
     { uuid: "panel-launchers@cinnamon.org", prefix: "pl-", Host: PanelLaunchersHost, ready: a => !!a.myactor },
@@ -2959,8 +2963,14 @@ class ZoomExtension {
             for (let a of list) if (a && a.actor) joining.push([a, j.make]);
         }
         // Joining applets side by side form a chain: Menu, Show Desktop,
-        // Launchers all join the Launchers.
+        // Launchers all join the Launchers. Separators and spacers don't break it.
         const chain = new Set(joining.map(([a]) => a.actor));
+        for (let uuid of PASS_OVER) {
+            try {
+                for (let a of (AppletManager.getRunningInstancesForUuid(uuid) || []))
+                    if (a && a.actor) chain.add(a.actor);
+            } catch (e) {}
+        }
         for (let [a, make] of joining) {
             const h = this._neighborHost(a, byActor, chain);
             if (!h) continue;
@@ -2973,7 +2983,8 @@ class ZoomExtension {
     }
 
     // The zoomed applet reached from this one through shown applets on one
-    // side, passing over other joining applets (chain); the side before first.
+    // side, passing over other joining applets and separators (chain); the
+    // side before first.
     _neighborHost(applet, byActor, chain) {
         const actor = applet && applet.actor;
         const box = actor ? actor.get_parent() : null;
