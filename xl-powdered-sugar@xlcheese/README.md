@@ -1,0 +1,39 @@
+# xl-Powdered Sugar Animated Icons
+
+Animated icons for the Cinnamon panel. Adds hover and click animations to the
+icons of Cinnamon's own **Panel Launchers**, **Grouped Window List** and
+**Window List** applets, without replacing them. You keep your applets, their
+settings and Cinnamon's updates.
+
+## Features
+
+- **Hover animations:** Smooth, Bouncy, Elastic, Spin, Flip and Fisheye.
+- **Click animations:** Press, Pulse, Hop, Ripple and Jello (or Off).
+- **Settings for each applet:** its own animations, speed, icon size on hover,
+  lift away from the panel, neighbors rising as the pointer nears, and extra
+  space between icons.
+- **Show Desktop and the menu button** (Cinnamon's Menu or Cinnamenu) can take
+  the animations of the applet next to them.
+- Window List thumbnails and Grouped Window List previews stay above the
+  zoomed icon.
+- Works on panels at the bottom, top, left or right, on X11 and Wayland.
+
+## Use
+
+1. Turn the extension on in **System Settings > Extensions**.
+2. Open its settings (the gear button) and pick the animations for each
+   applet. Each applet has its own page; the **General** page holds the
+   switches for Show Desktop, the menu button and the theme's hover
+   highlight.
+
+Turning an applet's switch off leaves it exactly as Cinnamon draws it.
+
+## Tips
+
+- With **Icon size on hover** at 100%, Spin and Flip turn the icon in place.
+- If an icon looks cut off at the edge of the screen, lower the panel's icon
+  size a little (Panel settings) or add some lift.
+
+## Feedback
+
+Problems and ideas: https://github.com/xlcheese/xl-powdered-sugar/issues
