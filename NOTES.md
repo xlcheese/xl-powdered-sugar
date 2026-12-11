@@ -229,6 +229,14 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 0.43 – Fisheye drawing switch without a flash
+- 0.42: Fisheye thumbnails CONFIRMED perfect.
+- Fisheye's drawing switch flashed light: since 0.36 both drawings faded at
+  once (big in, small out), so mid-fade both were half see-through and the
+  panel showed through. Now like hover zoom: big fades in over the solid
+  small one, small removed when the fade ends (_feArtLater timer); going
+  back, small made solid underneath, big fades out.
+
 ## 0.42 – Fisheye: thumbnail of the hovered button, earlier drawing switch
 - 0.41: Fisheye thumbnails sit past the zoom and stay open over the zoom.
 - Video: moving slowly from icon to icon the thumbnail dropped to the panel

@@ -1861,19 +1861,34 @@ class ZoomLauncher {
         // Switch drawings with a short cross-fade as soon as the icon starts
         // to grow, as the other styles do.
         if (this.ovSmall) {
-            // The small drawing goes too, or it would show, stretched and
-            // blurry, around the large one's edges.
+            // The top drawing fades over a solid one (fading both at once let
+            // the panel show through: a flash). The small one is removed once
+            // the large one is in, or it would show, stretched and blurry,
+            // around the large one's edges.
             const ms = STYLES.fisheye.fadeMs;
             if (!this.feBig && f > FISHEYE_ART_UP) {
                 this.feBig = true;
                 ease(this.ovBig, Clutter.AnimationMode.LINEAR, ms, { opacity: 255 });
-                ease(this.ovSmall, Clutter.AnimationMode.LINEAR, ms, { opacity: 0 });
+                this._feArtLater(ms, () => { if (this.feBig) this.ovSmall.opacity = 0; });
             } else if (this.feBig && f < FISHEYE_ART_DOWN) {
                 this.feBig = false;
-                ease(this.ovSmall, Clutter.AnimationMode.LINEAR, ms, { opacity: 255 });
+                this._feArtLater(0, null);
+                this.ovSmall.opacity = 255;     // solid, underneath
                 ease(this.ovBig, Clutter.AnimationMode.LINEAR, ms, { opacity: 0 });
             }
         }
+    }
+
+    // Run cb after ms (one at a time; cb null just cancels).
+    _feArtLater(ms, cb) {
+        if (this._feArtId) GLib.source_remove(this._feArtId);
+        this._feArtId = 0;
+        if (!cb) return;
+        this._feArtId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.max(1, ms), () => {
+            this._feArtId = 0;
+            if (this.overlay && this.ovSmall && this.state === "fisheye") cb();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     // ---- neighbor lift (driven by the applet) ---------------------------------
@@ -1920,6 +1935,7 @@ class ZoomLauncher {
 
     fisheyeEnd() {
         if (this.state !== "fisheye") return;
+        this._feArtLater(0, null);
         this._hideTip();
         this.state = "out";
         this._closePreview();
@@ -1941,6 +1957,7 @@ class ZoomLauncher {
         this._removeBadges();
         this._stopFollow();
         this._stopClick();
+        this._feArtLater(0, null);
         this.clicker = null;
         this._hideTip();
         if (this.tip) this.tip.destroy();
