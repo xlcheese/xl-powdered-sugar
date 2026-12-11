@@ -229,6 +229,18 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 0.36 – Fisheye: small drawing fades out under the large one
+- 0.35 didn't fix the blur (Wayland and X11 both, so not Wayland).
+- Real cause: in Fisheye the large drawing faded in on top, but the small one
+  stayed fully visible underneath, stretched to zoom size; it showed around
+  the large drawing's edges (blurry halo). Hover zoom hides it after the fade;
+  Fisheye didn't. Now both cross-fade both ways.
+- Why it surfaced now: until 0.32 the pixel comparison called similar-looking
+  drawings "instant" (no small drawing at all). Since 0.33 different files
+  always "fade", so far more icons have a small drawing (the VM's
+  Theme-Roller icons: places/32 vs places/128).
+- The 0.35 refresh in fisheyeBegin/nudgeBegin stays (correct anyway).
+
 ## 0.35 – Fisheye and neighbor lift pick up a changed picture
 - Beta VM (Wayland): Window List with Fisheye grew a blurry, scaled-up small
   picture; our own window didn't show its zoom drawing. Normal zoom and the

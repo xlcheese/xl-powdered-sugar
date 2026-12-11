@@ -1756,12 +1756,17 @@ class ZoomLauncher {
         // Switch drawings with a short cross-fade once the icon has grown a little,
         // so icons further away keep their crisp small drawing.
         if (this.ovSmall) {
+            // The small drawing goes too, or it would show, stretched and
+            // blurry, around the large one's edges.
+            const ms = STYLES.fisheye.fadeMs;
             if (!this.feBig && f > FISHEYE_ART_UP) {
                 this.feBig = true;
-                ease(this.ovBig, Clutter.AnimationMode.LINEAR, STYLES.fisheye.fadeMs, { opacity: 255 });
+                ease(this.ovBig, Clutter.AnimationMode.LINEAR, ms, { opacity: 255 });
+                ease(this.ovSmall, Clutter.AnimationMode.LINEAR, ms, { opacity: 0 });
             } else if (this.feBig && f < FISHEYE_ART_DOWN) {
                 this.feBig = false;
-                ease(this.ovBig, Clutter.AnimationMode.LINEAR, STYLES.fisheye.fadeMs, { opacity: 0 });
+                ease(this.ovSmall, Clutter.AnimationMode.LINEAR, ms, { opacity: 255 });
+                ease(this.ovBig, Clutter.AnimationMode.LINEAR, ms, { opacity: 0 });
             }
         }
     }
