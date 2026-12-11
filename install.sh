@@ -12,6 +12,16 @@ mkdir -p "$DEST"
 cp extension.js metadata.json settings-schema.json style_picker.py "$DEST/"
 [ -f icon.png ] && cp icon.png "$DEST/"
 [ -d po ] && cp -r po "$DEST/"
+# Translations: compile each po/<language>.po where Cinnamon looks for them
+# (the Spices installer does this itself).
+if [ -d po ] && command -v msgfmt >/dev/null; then
+    for po in po/*.po; do
+        [ -f "$po" ] || continue
+        lang=$(basename "$po" .po)
+        mkdir -p "$HOME/.local/share/locale/$lang/LC_MESSAGES"
+        msgfmt -o "$HOME/.local/share/locale/$lang/LC_MESSAGES/$UUID.mo" "$po"
+    done
+fi
 VERSION=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$DEST/metadata.json")
 echo "Installed xl-Powdered Sugar $VERSION to $DEST"
 OLD="$HOME/.local/share/cinnamon/extensions/hover-zoom-extension-test@local"

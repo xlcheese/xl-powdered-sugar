@@ -8,14 +8,24 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 from xapp.SettingsWidgets import SettingsWidget
+import gettext
+import os
+
+UUID = "xl-powdered-sugar@xlcheese"
+gettext.bindtextdomain(UUID, os.path.expanduser("~/.local/share/locale"))
+
+
+def _(text):
+    return gettext.dgettext(UUID, text)
+
 
 STYLES = [
-    ("smooth",  "Smooth",  "Eases in and out of the zoom"),
-    ("bouncy",  "Bouncy",  "Overshoots slightly, then settles"),
-    ("elastic", "Elastic", "Springs past the zoom size and wobbles"),
-    ("spin",    "Spin",    "Spins like a wheel while hovered, the way the pointer swept past it, then settles upright"),
-    ("flip",    "Flip",    "Turns once like a coin while zooming"),
-    ("fisheye", "Fisheye", "Follows the pointer: the nearest icon zooms most, its neighbors a little"),
+    ("smooth",  _("Smooth"),  _("Eases in and out of the zoom")),
+    ("bouncy",  _("Bouncy"),  _("Overshoots slightly, then settles")),
+    ("elastic", _("Elastic"), _("Springs past the zoom size and wobbles")),
+    ("spin",    _("Spin"),    _("Spins like a wheel while hovered, the way the pointer swept past it, then settles upright")),
+    ("flip",    _("Flip"),    _("Turns once like a coin")),
+    ("fisheye", _("Fisheye"), _("Follows the pointer: the nearest icon grows the most, its neighbors a little less")),
 ]
 
 GRAPH_W, GRAPH_H = 76, 38
@@ -346,12 +356,12 @@ class StylePicker(SettingsWidget):
 # A flatter second row: what the icon does when it is clicked.
 
 CLICKS = [
-    ("press",  "Press",  "Dips in, as if pressed, and springs back"),
-    ("pulse",  "Pulse",  "Swells briefly, then settles"),
-    ("hop",    "Hop",    "Hops away from the panel and lands with a little bounce"),
-    ("ripple", "Ripple", "A fading copy ripples out from the icon"),
-    ("jello",  "Jello",  "Squashes and stretches, wobbling to rest"),
-    ("off",    "Off",    "No click animation"),
+    ("press",  _("Press"),  _("Dips in, as if pressed, and springs back")),
+    ("pulse",  _("Pulse"),  _("Swells briefly, then settles")),
+    ("hop",    _("Hop"),    _("Hops away from the panel and lands with a little bounce")),
+    ("ripple", _("Ripple"), _("A fading copy ripples out from the icon")),
+    ("jello",  _("Jello"),  _("Squashes and stretches, wobbling to rest")),
+    ("off",    _("Off"),    _("No click animation")),
 ]
 
 CLICK_W, CLICK_H = 44, 24

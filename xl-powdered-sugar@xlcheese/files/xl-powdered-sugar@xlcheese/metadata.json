@@ -1,10 +1,10 @@
 {
     "uuid": "xl-powdered-sugar@xlcheese",
     "name": "xl-Powdered Sugar Animated Icons",
-    "description": "Hover and click animations for the icons of Cinnamon's Panel Launchers, Grouped Window List and Window List, and for Show Desktop and the menu button beside them.",
+    "description": "Animated icons for the Cinnamon panel. Adds customizable animations to Cinnamon's Panel Launchers, Window List and Grouped Window List, and to the Show Desktop and menu buttons beside them.",
     "cinnamon-version": [
         "5.4",
         "6.8"
     ],
-    "version": "0.36"
+    "version": "0.37"
 }

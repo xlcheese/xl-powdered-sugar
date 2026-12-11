@@ -229,6 +229,19 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 0.37 – wording pass, translations ready
+- 0.36 CONFIRMED: Fisheye sharp on the beta (X11 and Wayland).
+- Wording reviewed by the user (WORDING.md): "Animate the icons of the ...
+  applet", "Icon size on hover", "Only the icons animate", hover highlight
+  tooltip "animation", Flip "Turns once like a coin", Fisheye "the nearest
+  icon grows the most, its neighbors a little less", new description.
+  Debug tooltip: lines start with 'xl-Powdered Sugar:'.
+- Gettext, domain = UUID, ~/.local/share/locale: extension.js _() for the
+  fallback names; style_picker.py _() for button labels and tooltips. Schema
+  and metadata text are translated by Cinnamon itself.
+- tools/make-pot.py (repo) writes po/xl-powdered-sugar@xlcheese.pot (78
+  strings). install.sh compiles any po/*.po with msgfmt.
+
 ## 0.36 – Fisheye: small drawing fades out under the large one
 - 0.35 didn't fix the blur (Wayland and X11 both, so not Wayland).
 - Real cause: in Fisheye the large drawing faded in on top, but the small one

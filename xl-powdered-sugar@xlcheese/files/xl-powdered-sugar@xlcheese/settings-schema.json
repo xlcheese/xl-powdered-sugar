@@ -173,7 +173,7 @@
     "pl-enabled": {
         "type": "switch",
         "default": true,
-        "description": "Zoom the icons of the Panel Launchers applet",
+        "description": "Animate the icons of the Panel Launchers applet",
         "tooltip": "Off leaves this applet exactly as Cinnamon draws it."
     },
     "pl-zoom-style": {
@@ -216,7 +216,7 @@
         "max": 400,
         "step": 5,
         "units": "%",
-        "description": "Zoomed icon size",
+        "description": "Icon size on hover",
         "tooltip": "Size of the zoomed icon as a percentage of the panel icon. 100% keeps it the same size (useful with Spin or Flip). Each animation style remembers its own size.",
         "dependency": "pl-enabled"
     },
@@ -285,7 +285,7 @@
     "gwl-enabled": {
         "type": "switch",
         "default": true,
-        "description": "Zoom the icons of the Grouped Window List applet",
+        "description": "Animate the icons of the Grouped Window List applet",
         "tooltip": "Off leaves this applet exactly as Cinnamon draws it."
     },
     "gwl-zoom-style": {
@@ -328,7 +328,7 @@
         "max": 400,
         "step": 5,
         "units": "%",
-        "description": "Zoomed icon size",
+        "description": "Icon size on hover",
         "tooltip": "Size of the zoomed icon as a percentage of the panel icon. 100% keeps it the same size (useful with Spin or Flip). Each animation style remembers its own size.",
         "dependency": "gwl-enabled"
     },
@@ -398,7 +398,7 @@
         "type": "checkbox",
         "default": false,
         "description": "Log animation timing",
-        "tooltip": "Writes timing and artwork decisions to the Cinnamon log (Looking Glass > Log, or ~/.xsession-errors). Lines start with 'hzl'."
+        "tooltip": "Writes timing and artwork decisions to the Cinnamon log (Looking Glass > Log, or ~/.xsession-errors). Lines start with 'xl-Powdered Sugar:'."
     },
     "artwork-mode": {
         "type": "generic",
@@ -431,8 +431,8 @@
     "wl-enabled": {
         "type": "switch",
         "default": true,
-        "description": "Zoom the icons of the Window List applet",
-        "tooltip": "Only the icons zoom; the window titles stay in the panel. Off leaves this applet exactly as Cinnamon draws it."
+        "description": "Animate the icons of the Window List applet",
+        "tooltip": "Only the icons animate; the window titles stay in the panel. Off leaves this applet exactly as Cinnamon draws it."
     },
     "wl-zoom-style": {
         "type": "custom",
@@ -474,7 +474,7 @@
         "max": 400,
         "step": 5,
         "units": "%",
-        "description": "Zoomed icon size",
+        "description": "Icon size on hover",
         "tooltip": "Size of the zoomed icon as a percentage of the panel icon. 100% keeps it the same size (useful with Spin or Flip). Each animation style remembers its own size.",
         "dependency": "wl-enabled"
     },
@@ -552,21 +552,21 @@
         "type": "switch",
         "default": true,
         "description": "Hide the theme's hover highlight in Panel Launchers",
-        "tooltip": "The theme draws a background behind a hovered icon or button. Hiding it lets the zoom stand on its own.",
+        "tooltip": "The theme draws a background behind a hovered icon or button. Hiding it lets the animation stand on its own.",
         "dependency": "pl-enabled"
     },
     "gwl-hide-theme-hover": {
         "type": "switch",
         "default": true,
         "description": "Hide the theme's hover highlight in Grouped Window List",
-        "tooltip": "The theme draws a background behind a hovered icon or button. Hiding it lets the zoom stand on its own.",
+        "tooltip": "The theme draws a background behind a hovered icon or button. Hiding it lets the animation stand on its own.",
         "dependency": "gwl-enabled"
     },
     "wl-hide-theme-hover": {
         "type": "switch",
         "default": false,
         "description": "Hide the theme's hover highlight in Window List",
-        "tooltip": "The theme draws a background behind a hovered icon or button. Hiding it lets the zoom stand on its own.",
+        "tooltip": "The theme draws a background behind a hovered icon or button. Hiding it lets the animation stand on its own.",
         "dependency": "wl-enabled"
     },
     "join-show-desktop": {

@@ -18,6 +18,11 @@ const Clutter = imports.gi.Clutter;
 const Pango = imports.gi.Pango;
 const Cinnamon = imports.gi.Cinnamon;
 const DND = imports.ui.dnd;
+const Gettext = imports.gettext;
+
+const UUID = "xl-powdered-sugar@xlcheese";
+Gettext.bindtextdomain(UUID, GLib.get_home_dir() + "/.local/share/locale");
+function _(str) { return Gettext.dgettext(UUID, str); }
 
 const LOG = "xl-Powdered Sugar: ";
 function logError(e) { global.logError(LOG + e); }
@@ -2771,13 +2776,13 @@ function oneIconItem(applet, host, fallbackName) {
 }
 
 function showDesktopItem(applet, host) {
-    return oneIconItem(applet, host, "Show Desktop");
+    return oneIconItem(applet, host, _("Show Desktop"));
 }
 
 // The menu button: the menu itself is large and opens right beside the icon,
 // so the zoom gets out of the way while it is open (and doesn't start then).
 function menuButtonItem(applet, host) {
-    const item = oneIconItem(applet, host, "Menu");
+    const item = oneIconItem(applet, host, _("Menu"));
     const menu = applet.menu;
     const isOpen = () => !!(menu && menu.isOpen);
     let openId = 0;
