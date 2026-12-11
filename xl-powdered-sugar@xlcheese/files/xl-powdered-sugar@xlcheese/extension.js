@@ -1,12 +1,11 @@
-// Hover Zoom for Cinnamon's Panel Launchers and Grouped Window List (TEST EXTENSION).
+// xl-Powdered Sugar Animated Icons
 //
-// Adds the Hover Zoom Launchers animations to Cinnamon's own Panel Launchers
-// applet, without replacing it. For each running Panel Launchers applet it
-// attaches a zoom to every launcher (hover tracking, icon box and launch() come
-// from Cinnamon's launcher), and re-attaches when that applet rebuilds its
-// launchers (list, icon size or orientation changed).
-//
-// Built from the Hover Zoom Launchers applet code; the animation parts are the same.
+// Adds hover and click animations to the icons of Cinnamon's own Panel
+// Launchers, Grouped Window List and Window List applets, without replacing
+// them, and optionally to Show Desktop and the menu button beside them.
+// For each running applet it attaches an animation to every icon (hover
+// tracking, icon and launch come from the applet itself), and re-attaches
+// when that applet rebuilds its icons.
 
 const AppletManager = imports.ui.appletManager;
 const Main = imports.ui.main;
@@ -15,19 +14,19 @@ const St = imports.gi.St;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
 const Gtk = imports.gi.Gtk;
-const GdkPixbuf = imports.gi.GdkPixbuf;
 const Clutter = imports.gi.Clutter;
 const Pango = imports.gi.Pango;
 const Cinnamon = imports.gi.Cinnamon;
 const DND = imports.ui.dnd;
+
+const LOG = "xl-Powdered Sugar: ";
+function logError(e) { global.logError(LOG + e); }
 
 const POLL_MS = 40;          // pointer check interval while the pointer is off the panel icon
 const POLL_MISSES = 2;       // checks in a row outside the hover area before the zoom closes
 const HOVER_MARGIN = 2;      // px added around the hover area
 const TIP_DELAY_MS = 400;    // tooltip delay
 const TIP_GAP = 6;           // px between the zoomed icon's tip and the tooltip
-const SIMILAR_SCORE = 12;
-    // drawing difference (0-255) below which drawings count as the same
 
 // Grow animation styles. The shrink always uses the smooth curve.
 const STYLES = {
@@ -145,38 +144,6 @@ function unionRect(a, b) {
     if (!b) return a;
     return { x1: Math.min(a.x1, b.x1), y1: Math.min(a.y1, b.y1),
              x2: Math.max(a.x2, b.x2), y2: Math.max(a.y2, b.y2) };
-}
-
-// Load a drawing at an exact pixel size with an alpha channel, or null.
-function loadPixbuf(file, px) {
-    let pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(file, px, px, false);
-    if (!pb) return null;
-    if (!pb.get_has_alpha()) pb = pb.add_alpha(false, 0, 0, 0);
-    return pb;
-}
-
-// Mean per-pixel difference (0-255) between two same-size drawings, counting only
-// pixels that are visible in at least one of them. Colors are weighted by alpha.
-function drawingDifference(a, b) {
-    const w = a.get_width(), h = a.get_height();
-    if (w !== b.get_width() || h !== b.get_height()) return 255;
-    const pa = a.get_pixels(), pb = b.get_pixels();
-    const ra = a.get_rowstride(), rb = b.get_rowstride();
-    const na = a.get_n_channels(), nb = b.get_n_channels();
-    let sum = 0, count = 0;
-    for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-            const ia = y * ra + x * na, ib = y * rb + x * nb;
-            const aa = pa[ia + 3], ab = pb[ib + 3];
-            if (aa === 0 && ab === 0) continue;
-            let d = Math.abs(aa - ab);
-            for (let c = 0; c < 3; c++)
-                d += Math.abs(pa[ia + c] * aa / 255 - pb[ib + c] * ab / 255);
-            sum += d / 4;
-            count++;
-        }
-    }
-    return count ? sum / count : 0;
 }
 
 class ZoomLauncher {
@@ -422,27 +389,6 @@ class ZoomLauncher {
         fit(this.ovSmall, rest);
     }
 
-    // Debug: where the button, the icon box and the picture are, as laid out
-    // and as painted.
-    _debugGeom(tag) {
-        if (!this.applet.debugLog) return;
-        const f = (name, a) => {
-            if (!a) return name + " -";
-            const [x, y] = a.get_transformed_position();
-            const [w, h] = a.get_transformed_size();
-            let pb = "";
-            try {
-                const [ok, box] = a.get_paint_box();
-                if (ok) pb = " paint " + box.x1.toFixed(1) + "," + box.y1.toFixed(1) + "-" + box.x2.toFixed(1) + "," + box.y2.toFixed(1);
-            } catch (e) {}
-            return name + " " + x.toFixed(1) + "," + y.toFixed(1) + " " + w.toFixed(1) + "x" + h.toFixed(1) + pb;
-        };
-        this._debug("geom " + tag + ": " + f("button", this.actor) + " | " + f("box", this.iconBox) +
-                    " | " + f("pic", this._measured()) + " | drawn " + (r => r.x.toFixed(1) + "," + r.y.toFixed(1) + " " +
-                    r.w.toFixed(1) + "x" + r.h.toFixed(1))(this._picRect()) + " | hover " + this.actor.hover +
-                    " pseudo '" + (this.actor.get_style_pseudo_class() || "") + "'");
-    }
-
     _zoomSize() {
         const a = this.applet, r = this._restSize();
         if (r === a.iconSize) return a.zoomSize;
@@ -550,7 +496,7 @@ class ZoomLauncher {
     }
 
     // Do the panel-size and zoom-size drawings look the same? "instant" if so,
-    // "fade" if they differ (or if we can't tell).
+    // "fade" if the theme has separate drawings (or if we can't tell).
     _analyseArtwork(rest, zoom, sf) {
         if (zoom <= rest) return "instant";
         try {
@@ -569,13 +515,10 @@ class ZoomLauncher {
                 this._debug("artwork: same drawing (" + fa + ") -> instant");
                 return "instant";
             }
-            const px = rest * sf;
-            const pa = loadPixbuf(fa, px), pb = loadPixbuf(fb, px);
-            if (!pa || !pb) return "fade";
-            const score = drawingDifference(pa, pb);
-            const blend = score < SIMILAR_SCORE ? "instant" : "fade";
-            this._debug("artwork: " + fa + " vs " + fb + " difference " + score.toFixed(1) + " -> " + blend);
-            return blend;
+            // Two drawings: cross-fade between them (no file reads here, so the
+            // panel never waits on the disk).
+            this._debug("artwork: " + fa + " vs " + fb + " -> fade");
+            return "fade";
         } catch (e) {
             this._debug("artwork check failed (" + e + ") -> fade");
             return "fade";
@@ -617,7 +560,7 @@ class ZoomLauncher {
         try {
             this.item.launch();
         } catch (e) {
-            global.logError("hover-zoom test: launch failed: " + e);
+            logError("launch failed: " + e);
         }
     }
 
@@ -1005,7 +948,7 @@ class ZoomLauncher {
 
     _debug(msg) {
         if (this.applet.debugLog)
-            global.log("hzl [" + this.appName + "] " + msg);
+            global.log(LOG + "[" + this.appName + "] " + msg);
     }
 
     _debugStart() {
@@ -1155,18 +1098,6 @@ class ZoomLauncher {
         this.zoneRect = this._computeZoneRect(ox, oy, big, this.lift);
         this.hoverRect = this._computeHoverRect(ox, oy, big, this.lift);
         if (this.item.ownSize) this._fitDrawings(Math.round(w / scaleFactor), Math.round(big / scaleFactor));
-        if (this.applet.debugLog) {
-            this._debugGeom("setup");
-            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {
-                if (this.actor && this.overlay) {
-                    this._debugGeom("+200ms");
-                    const [cx, cy] = this.overlay.get_transformed_position();
-                    this._debug("copy now at " + cx.toFixed(1) + "," + cy.toFixed(1));
-                }
-                return GLib.SOURCE_REMOVE;
-            });
-        }
-
         // Place the copy exactly over the panel icon, showing the same drawing the
         // panel shows. The panel icon stays visible underneath for this first frame.
         ov.remove_all_transitions();
@@ -1943,7 +1874,7 @@ const SHARED_KEYS = [
 ];
 
 // One host per running Cinnamon applet: plays the part our own applet plays in
-// Hover Zoom Launchers. Subclasses say which icons there are and when they change.
+// The animations for one applet. Subclasses say which icons there are and when they change.
 class ZoomHost {
     constructor(ext, stockApplet) {
         this.ext = ext;
@@ -1970,15 +1901,6 @@ class ZoomHost {
         return this._joined
             .filter(j => j.applet && j.applet.actor && (j.applet._applet_icon_box || j.applet._applet_icon))
             .map(j => [j.applet, () => j.make(j.applet, this)]);
-    }
-
-    // The panel's thickness in panel icon pixels (not scaled).
-    _panelThicknessPx() {
-        const p = this.panel;
-        const pa = p && p.actor;
-        if (!pa) return 0;
-        const t = this._isVertical() ? pa.width : pa.height;
-        return t / (global.ui_scale || 1);
     }
 
     // Follow an actor's children coming and going.
@@ -2016,12 +1938,6 @@ class ZoomHost {
     get speed() { return this._get("speed"); }
     get fisheyeReach() { return this._get("fisheye-reach"); }
     get neighborLift() { return this._get("neighbor-lift"); }
-    // Icon size at rest: always the panel's own (Panel settings). The setting
-    // to change it was removed in 0.32 (icons larger than the panel made the
-    // panel zone taller, so other applets in it dropped). 0 = unchanged; the
-    // sizing code is kept until the clean-up.
-    get restSize() { return 0; }
-    _baseIconSize() { return 0; }
     get spacingExtra() { return Math.max(0, this._get("spacing") || 0); }
     get clickStyle() { return String(this._get("click-style") || "press"); }
     get spinPush() { return true; }   // always: a click pushes the spinning icon
@@ -2036,7 +1952,8 @@ class ZoomHost {
         return (v in STYLES) ? v : "spin";
     }
 
-    // Icon size at rest and spacing: set on the applet itself (subclasses).
+    // Spacing between icons: set on the applet itself (subclasses). Icon sizes
+    // are always the panel's own (Panel settings).
     _applySizes() {}
     _restoreSizes() {}
 
@@ -2354,7 +2271,7 @@ class ZoomHost {
         if (this._rebuildId) return;
         this._rebuildId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
             this._rebuildId = 0;
-            try { this._rebuild(); } catch (e) { global.logError("hover-zoom test: " + e); }
+            try { this._rebuild(); } catch (e) { logError(e); }
             // Already on an icon: zoom it now.
             for (let l of this.launchers)
                 if (l.actor && l.actor.hover) { l._onHover(); break; }
@@ -2373,7 +2290,7 @@ class ZoomHost {
             this._panelFns[name] = true;
             a[name] = (...args) => {
                 const r = orig.apply(a, args);
-                try { this._applySizes(); } catch (e) { global.logError("hover-zoom test: " + e); }
+                try { this._applySizes(); } catch (e) { logError(e); }
                 this._queueRebuild();
                 return r;
             };
@@ -2402,12 +2319,12 @@ class ZoomHost {
         try {
             sources = this._sources();
         } catch (e) {
-            global.logError("hover-zoom test: could not read the applet's icons: " + e);
+            logError("could not read the applet's icons: " + e);
         }
         try {
             sources = sources.concat(this._joinedSources());
         } catch (e) {
-            global.logError("hover-zoom test: could not read Show Desktop: " + e);
+            logError("could not read Show Desktop: " + e);
         }
         const seen = new Set();
         let changed = false;
@@ -2418,7 +2335,7 @@ class ZoomHost {
                 this._byKey.set(key, new ZoomLauncher(this, makeItem()));
                 changed = true;
             } catch (e) {
-                global.logError("hover-zoom test: could not attach to an icon: " + e);
+                logError("could not attach to an icon: " + e);
             }
         }
         for (let [key, l] of this._byKey) {
@@ -2430,7 +2347,7 @@ class ZoomHost {
         }
         this.launchers = Array.from(this._byKey.values());
         if (changed && this.debugLog)
-            global.log("hzl test: " + this.constructor.name + " attached to " + this.launchers.length + " icons");
+            global.log(LOG + this.constructor.name + " attached to " + this.launchers.length + " icons");
     }
 
     // Settings changed: start again from scratch.
@@ -2455,7 +2372,7 @@ class ZoomHost {
         for (let l of this._byKey.values()) l.destroy();
         this._byKey.clear();
         this.launchers = [];
-        try { this._restoreSizes(); } catch (e) { global.logError("hover-zoom test: " + e); }
+        try { this._restoreSizes(); } catch (e) { logError(e); }
     }
 }
 
@@ -2464,7 +2381,6 @@ class ZoomHost {
 class PanelLaunchersHost extends ZoomHost {
     constructor(ext, stockApplet) {
         super(ext, stockApplet);
-        this._sizeChanged = false;
         this._applySizes();
         this._wrapPanelFns();
         // It rebuilds its launchers when its list, icon size or orientation changes.
@@ -2477,76 +2393,14 @@ class PanelLaunchersHost extends ZoomHost {
 
     _sources() {
         const list = this.stockApplet._launchers || [];
-        // Launchers made before we could change how they size their icon.
-        if (!_plProto && list.length && this.restSize > 0 && !this._resizeQueued) {
-            this._resizeQueued = true;
-            GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-                this._resizeQueued = false;
-                if (this.stockApplet) this._applySizes(true);
-                return GLib.SOURCE_REMOVE;
-            });
-        }
         return list
             .filter(l => l && l.actor && l.icon && l.getAppInfo)
             .map(l => [l, () => panelLauncherItem(l)]);
     }
 
-    // Panel Launchers lays out an icon larger than the panel from its slot's top
-    // (or left) edge, so it overflows downward (or rightward). On top and left
-    // panels that is toward the screen; on bottom and right panels it would be
-    // off the screen: mirror it there, keeping the same gap to the screen edge.
-    _edgeAlign(stock) {
-        const icon = stock.icon;
-        if (!icon) return;
-        const o = this.orientation;
-        let tx = 0, ty = 0;
-        if (this.restSize > 0 && (o === St.Side.BOTTOM || o === St.Side.RIGHT) && this.panel && this.panel.actor) {
-            // Where the icon is laid out, apart from any translation or scaling.
-            const [ax, ay] = stock.actor.get_transformed_position();
-            const ib = stock._iconBox.get_allocation_box();
-            const icb = icon.get_allocation_box();
-            const ix = ax + ib.x1 + icb.x1, iy = ay + ib.y1 + icb.y1;
-            const [iw, ih] = [icb.x2 - icb.x1, icb.y2 - icb.y1];
-            const [px, py] = this.panel.actor.get_transformed_position();
-            const [pw, ph] = this.panel.actor.get_transformed_size();
-            if (o === St.Side.BOTTOM) ty = Math.min(0, Math.round(ph - ih - 2 * (iy - py)));
-            else tx = Math.min(0, Math.round(pw - iw - 2 * (ix - px)));
-        }
-        if (icon.translation_x !== tx) icon.translation_x = tx;
-        if (icon.translation_y !== ty) icon.translation_y = ty;
-    }
-
-    _baseIconSize() { return this._panelIconSize(); }
-
-    _panelIconSize() {
-        const a = this.stockApplet;
-        try { return a.getPanelIconSize(St.IconType.FULLCOLOR); } catch (e) { return a.icon_size; }
-    }
-
-    // Icon size: the applet's icon_size, then a rebuild of its launchers. Its
-    // launchers shrink an icon that doesn't fit the panel; with our size set
-    // they don't, so the icon can poke out past the panel.
-    _applySizes(force) {
-        const a = this.stockApplet;
-        const r = this.restSize;
-        const list = a._launchers || [];
-        if (list.length) patchPanelLauncher(list[0]);
-        a._hzlRestSize = r;
-        this._setIconSize(force);
+    // Spacing between launchers: the box's own spacing plus ours.
+    _applySizes() {
         this._setSpacing();
-    }
-
-    _setIconSize(force) {
-        const a = this.stockApplet;
-        const r = this.restSize;
-        let want = null;
-        if (r > 0) { want = r; this._sizeChanged = true; }
-        else if (this._sizeChanged) { want = this._panelIconSize(); this._sizeChanged = false; }
-        if (want === null) return;
-        if (force || a.icon_size !== want) {
-            a.icon_size = want;
-            try { a._reload(); } catch (e) { global.logError("hover-zoom test: " + e); }
-        }
     }
 
     _setSpacing() {
@@ -2565,41 +2419,9 @@ class PanelLaunchersHost extends ZoomHost {
     _restoreSizes() {
         const a = this.stockApplet;
         if (!a) return;
-        a._hzlRestSize = 0;
         if (this._boxStyle !== undefined && a.myactor) a.myactor.style = this._boxStyle;
         this._boxStyle = undefined;
-        if (this._sizeChanged) {
-            this._sizeChanged = false;
-            a.icon_size = this._panelIconSize();
-            try { a._reload(); } catch (e) {}
-        }
     }
-}
-
-// Panel Launchers shrinks an icon that doesn't fit its box. Where our icon size
-// is set, let it be (so it pokes out past the panel). Patched once on the
-// launcher class; the original goes back when the extension is turned off.
-let _plProto = null, _plOrigUpdate = null;
-
-function patchPanelLauncher(launcher) {
-    if (_plProto || !launcher) return;
-    const proto = Object.getPrototypeOf(launcher);
-    if (!proto || typeof proto._updateIconSize !== "function") return;
-    _plProto = proto;
-    _plOrigUpdate = proto._updateIconSize;
-    proto._updateIconSize = function (...args) {
-        try {
-            const ap = this.launchersBox && this.launchersBox.applet;
-            if (ap && ap._hzlRestSize > 0) return;
-        } catch (e) {}
-        return _plOrigUpdate.apply(this, args);
-    };
-}
-
-function unpatchPanelLauncher() {
-    if (_plProto) _plProto._updateIconSize = _plOrigUpdate;
-    _plProto = null;
-    _plOrigUpdate = null;
 }
 
 function panelLauncherItem(stock) {
@@ -2621,20 +2443,10 @@ function panelLauncherItem(stock) {
                 stock._animateIcon = (...args) => {
                     if (host.clickStyle === "off") return proto._animateIcon.apply(stock, args);
                 };
-            // An icon larger than the panel: keep it on the screen side.
-            const align = () => { try { host._edgeAlign(stock); } catch (e) {} };
-            stock._hzlAlignId = stock.icon.connect("notify::allocation", align);
-            align();
         },
         detach: () => {
             if (stock._tooltip) stock._tooltip.preventShow = false;
             delete stock._animateIcon;      // back to the class's own
-            try {
-                if (stock._hzlAlignId) stock.icon.disconnect(stock._hzlAlignId);
-                stock.icon.translation_x = 0;
-                stock.icon.translation_y = 0;
-            } catch (e) {}
-            delete stock._hzlAlignId;
         }
     };
 }
@@ -2687,46 +2499,21 @@ class GroupedWindowListHost extends ZoomHost {
 
     get prefix() { return "gwl-"; }
 
-    // Icon size and spacing: the applet sets both in each icon's
-    // setActorAttributes / setMargin (also when the panel changes); we wrap
-    // those on each icon so ours win, and undo it when done.
+    // Spacing: the applet sets each icon's margin in its setMargin (also when
+    // the panel changes); we wrap that on each icon so ours wins, and undo it
+    // when done.
     _applySizes() {
-        const r = this.restSize, extra = this.spacingExtra;
-        for (let g of this._groups()) this._sizeGroup(g, r, extra);
+        const extra = this.spacingExtra;
+        for (let g of this._groups()) this._spaceGroup(g, extra);
     }
 
-    // Each icon is drawn in a Cinnamon.Slicer, which only draws what fits inside
-    // it, in a scrolling list cut off at the panel edge: icons can't poke out
-    // here, so the rest size stops at what the panel holds.
-    _baseIconSize() {
-        const a = this.stockApplet;
-        try { return a.getPanelIconSize(); } catch (e) { return 0; }
-    }
-
-    get restSize() {
-        const r = super.restSize;
-        if (r <= 0) return 0;
-        const thick = this._panelThickness() / (global.ui_scale || 1);
-        return thick > 0 ? Math.min(r, Math.floor(thick)) : r;
-    }
-
-    _panelThickness() {
-        const p = this.stockApplet.panel;
-        const pa = p && p.actor;
-        if (!pa) return 0;
-        return this._isVertical() ? pa.width : pa.height;
-    }
-
-    _sizeGroup(g, r, extra) {
-        const want = r + "/" + extra;
+    _spaceGroup(g, extra) {
         if (!g._hzl) {
-            if (r === 0 && extra === 0) return;      // nothing to change
-            const orig = { attrs: g.setActorAttributes, margin: g.setMargin };
-            g._hzl = { orig, applied: "0/0" };
-            g.setActorAttributes = (size, mw) =>
-                orig.attrs.call(g, this.restSize > 0 ? this.restSize : size, mw);
+            if (extra === 0) return;      // nothing to change
+            const orig = g.setMargin;
+            g._hzl = { applied: 0 };
             g.setMargin = () => {
-                orig.margin.call(g);
+                orig.call(g);
                 const ex = this.spacingExtra;
                 if (ex <= 0) return;
                 const dir = g.state.isHorizontal ? "right" : "bottom";
@@ -2735,9 +2522,10 @@ class GroupedWindowListHost extends ZoomHost {
                 g.actor.style = (g.actor.style || "") + "margin-" + dir + ":" + (sp + ex) + "px;";
             };
         }
-        if (g._hzl.applied !== want) {
-            g._hzl.applied = want;
-            try { g.setActorAttributes(); } catch (e) { global.logError("hover-zoom test: " + e); }
+        if (g._hzl.applied !== extra) {
+            g._hzl.applied = extra;
+            // Its setActorAttributes resets the style and calls setMargin.
+            try { g.setActorAttributes(); } catch (e) { logError(e); }
         }
     }
 
@@ -2747,9 +2535,8 @@ class GroupedWindowListHost extends ZoomHost {
         for (let ws of (a.workspaces || [])) {
             for (let g of ((ws && ws.appGroups) || [])) {
                 if (!g || !g._hzl) continue;
-                const changed = g._hzl.applied !== "0/0";
-                delete g.setActorAttributes;     // back to the class's own
-                delete g.setMargin;
+                const changed = g._hzl.applied !== 0;
+                delete g.setMargin;              // back to the class's own
                 delete g._hzl;
                 if (changed) { try { g.setActorAttributes(); } catch (e) {} }
             }
@@ -2763,9 +2550,9 @@ class GroupedWindowListHost extends ZoomHost {
             if (ws && ws.container) containers.add(ws.container);
         this._unwatchAll(containers);
         for (let c of containers) this._watch(c);
-        const r = this.restSize, extra = this.spacingExtra;
+        const extra = this.spacingExtra;
         const groups = this._groups();
-        for (let g of groups) this._sizeGroup(g, r, extra);   // new apps too
+        for (let g of groups) this._spaceGroup(g, extra);   // new apps too
         return groups.map(g => [g, () => groupItem(g)]);
     }
 }
@@ -2775,7 +2562,6 @@ class GroupedWindowListHost extends ZoomHost {
 class WindowListHost extends ZoomHost {
     constructor(ext, stockApplet) {
         super(ext, stockApplet);
-        this._sizeChanged = false;
         this._applySizes();
         this._wrapPanelFns();
         // Buttons come and go with windows (and workspaces) in this container.
@@ -2792,40 +2578,9 @@ class WindowListHost extends ZoomHost {
             .map(w => [w, () => windowListItem(w)]);
     }
 
-    _panelIconSize() {
-        try { return this.stockApplet.getPanelIconSize(St.IconType.FULLCOLOR); } catch (e) { return 0; }
-    }
-
-    _baseIconSize() { return this._panelIconSize(); }
-
-    _panelThickness() {
-        const p = this.stockApplet.panel;
-        const pa = p && p.actor;
-        if (!pa) return 0;
-        return this._isVertical() ? pa.width : pa.height;
-    }
-
-    // Icons are drawn in a Cinnamon.Slicer (only what fits inside it): the rest
-    // size stops at what the panel holds, as in Grouped Window List.
-    get restSize() {
-        const r = super.restSize;
-        if (r <= 0) return 0;
-        const thick = this._panelThickness() / (global.ui_scale || 1);
-        return thick > 0 ? Math.min(r, Math.floor(thick)) : r;
-    }
-
+    // Spacing: the buttons' layout manager.
     _applySizes() {
-        const a = this.stockApplet;
-        const r = this.restSize;
-        let want = null;
-        if (r > 0) { want = r; this._sizeChanged = true; }
-        else if (this._sizeChanged) { want = this._panelIconSize(); this._sizeChanged = false; }
-        if (want !== null && a.icon_size !== want) {
-            a.icon_size = want;
-            try { a._refreshAllItems(); } catch (e) { global.logError("hover-zoom test: " + e); }
-        }
-        // Spacing: the buttons' layout manager.
-        const m = a.manager;
+        const m = this.stockApplet.manager;
         if (m && "spacing" in m) {
             if (this._baseSpacing === undefined) this._baseSpacing = m.spacing;
             m.spacing = this._baseSpacing + Math.round(this.spacingExtra * (global.ui_scale || 1));
@@ -2837,11 +2592,6 @@ class WindowListHost extends ZoomHost {
         if (!a) return;
         if (a.manager && this._baseSpacing !== undefined) a.manager.spacing = this._baseSpacing;
         this._baseSpacing = undefined;
-        if (this._sizeChanged) {
-            this._sizeChanged = false;
-            a.icon_size = this._panelIconSize();
-            try { a._refreshAllItems(); } catch (e) {}
-        }
     }
 }
 
@@ -2985,48 +2735,6 @@ function oneIconItem(applet, host, fallbackName) {
     const tipText = () => {
         try { return tt._tooltip.get_text() || ""; } catch (e) { return ""; }
     };
-    // Icon size at rest: the host applet's, up to the panel's thickness.
-    let sized = false;
-    const sizeIcon = () => {
-        const ic = applet._applet_icon;
-        const r = host.restSize;
-        if (!ic || r <= 0) return;
-        const room = roomFor();
-        ic.set_icon_size(room > 0 ? Math.min(r, room) : r);
-        sized = true;
-    };
-    // The largest icon that fits inside the applet's button: the panel's
-    // thickness less the button's and the icon's padding and borders. A larger
-    // one would be pushed past the panel edge.
-    const roomFor = () => {
-        const thick = Math.floor(host._panelThicknessPx());
-        try {
-            const vert = host._isVertical();
-            const ab = applet.actor.get_allocation_box();
-            const full = vert ? ab.x2 - ab.x1 : ab.y2 - ab.y1;
-            if (full <= 0) return thick;
-            const node = applet.actor.get_theme_node();
-            const cb = node.get_content_box(ab);
-            let room = vert ? cb.x2 - cb.x1 : cb.y2 - cb.y1;
-            for (let a of [applet._applet_icon_box, applet._applet_icon]) {
-                if (!a) continue;
-                const n = a.get_theme_node();
-                room -= vert ? n.get_horizontal_padding() : n.get_vertical_padding();
-                room -= vert ? n.get_border_width(St.Side.LEFT) + n.get_border_width(St.Side.RIGHT)
-                             : n.get_border_width(St.Side.TOP) + n.get_border_width(St.Side.BOTTOM);
-            }
-            room = Math.floor(room / (global.ui_scale || 1));
-            return room > 0 ? (thick > 0 ? Math.min(room, thick) : room) : thick;
-        } catch (e) {
-            return thick;
-        }
-    };
-    const unsizeIcon = () => {
-        const ic = applet._applet_icon;
-        if (!sized || !ic) return;
-        sized = false;
-        try { ic.set_icon_size(applet.getPanelIconSize(ic.get_icon_type())); } catch (e) {}
-    };
     return {
         actor: applet.actor,
         draggable: applet._draggable || null,
@@ -3041,11 +2749,9 @@ function oneIconItem(applet, host, fallbackName) {
         attach: (h) => {
             // Its tooltip would sit under the zoomed icon: ours rides on top.
             if (h.showTooltips && tt) { tt.show = () => {}; tt.hide(); }
-            sizeIcon();
         },
         detach: () => {
             if (tt && Object.prototype.hasOwnProperty.call(tt, "show")) delete tt.show;
-            unsizeIcon();
         },
         launch: () => applet.on_applet_clicked(null),
         // A click on the zoomed part acts exactly like a click on the panel icon
@@ -3154,7 +2860,7 @@ class ZoomExtension {
         this._dragPhase = "dragging";
         this._heldOn = null;
         for (let h of this.hosts.values()) {
-            try { h.dragStop(); } catch (e) { global.logError("hover-zoom test: " + e); }
+            try { h.dragStop(); } catch (e) { logError(e); }
         }
         if (this._dragPollId) return;
         this._dragPollId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, DRAG_CHECK_MS, () => this._dragCheck());
@@ -3217,7 +2923,7 @@ class ZoomExtension {
             try {
                 running = AppletManager.getRunningInstancesForUuid(t.uuid) || [];
             } catch (e) {
-                global.logError("hover-zoom test: could not list " + t.uuid + " applets: " + e);
+                logError("could not list " + t.uuid + " applets: " + e);
             }
             if (!this.settings.getValue(t.prefix + "enabled")) running = [];   // Off: left as Cinnamon draws it
             for (let a of running) {
@@ -3248,7 +2954,7 @@ class ZoomExtension {
             try {
                 list = AppletManager.getRunningInstancesForUuid(j.uuid) || [];
             } catch (e) {
-                global.logError("hover-zoom test: could not list " + j.uuid + " applets: " + e);
+                logError("could not list " + j.uuid + " applets: " + e);
             }
             for (let a of list) if (a && a.actor) joining.push([a, j.make]);
         }
@@ -3262,7 +2968,7 @@ class ZoomExtension {
             want.get(h).push({ applet: a, make: make });
         }
         for (let h of this.hosts.values()) {
-            try { h.setJoined(want.get(h) || []); } catch (e) { global.logError("hover-zoom test: " + e); }
+            try { h.setJoined(want.get(h) || []); } catch (e) { logError(e); }
         }
     }
 
@@ -3294,7 +3000,7 @@ class ZoomExtension {
             try {
                 if (key === "spacing") h._applySizes();
                 h._rebuild();
-            } catch (e) { global.logError("hover-zoom test: " + e); }
+            } catch (e) { logError(e); }
         }
     }
 
@@ -3315,7 +3021,6 @@ class ZoomExtension {
         this._panelIds = [];
         for (let h of this.hosts.values()) h.destroy();
         this.hosts.clear();
-        unpatchPanelLauncher();
         if (this.settings) this.settings.finalize();
         this.settings = null;
     }

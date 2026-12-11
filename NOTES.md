@@ -229,6 +229,24 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 0.33 – Spices clean-up, stage 1 (final ID xl-powdered-sugar@xlcheese)
+- New UUID xl-powdered-sugar@xlcheese: a new entry in Extensions with fresh
+  settings. Turn off and remove hover-zoom-extension-test@local.
+- Dead sizing code removed (~300 lines): PL launcher prototype patch and
+  _edgeAlign, GWL setActorAttributes wrap (only setMargin is wrapped now, for
+  Spacing), WL icon size, ZoomHost restSize/_panelThicknessPx, joined items'
+  sizeIcon/roomFor.
+- No more synchronous file reads at setup: the artwork check compared the two
+  theme drawings pixel by pixel (GdkPixbuf). Now by file name only: same file
+  -> instant, different files -> cross-fade.
+- Geometry debug lines (_debugGeom) removed; the "icon at" line stays.
+- Log prefix "xl-Powdered Sugar: " (LOG, logError()).
+- Repo in Spices layout: xl-powdered-sugar@xlcheese/{info.json,
+  files/xl-powdered-sugar@xlcheese/...}; install.sh at the repo root works
+  from the repo or from a flat folder, and prints the installed version.
+- Stage 2 next: translations (gettext, po/), README.md, screenshot.png,
+  cinnamon-version list.
+
 ## Test extension 0.32 – icon size at rest removed (Panel settings decide)
 - 0.31: Show Desktop/Menu still dropped below the panel once Launchers' rest
   size poked out of the panel, even with their join switches off: oversized

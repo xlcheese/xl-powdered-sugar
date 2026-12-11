@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# Animation style picker for the Hover Zoom Launchers settings window.
+# Animation style picker for the xl-Powdered Sugar settings window.
 # A row of linked buttons, each showing how its style moves.
 
 import copy
