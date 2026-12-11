@@ -238,6 +238,9 @@
   the window list, which ended the join. Separator and spacer applets now
   count as part of the chain (PASS_OVER).
 - metadata cinnamon-version: 5.4, 6.8.
+- CONFIRMED on the beta (Wayland): menu joins across the separator. On
+  Wayland there is no Ctrl+Alt+Esc; turning the extension off and on in
+  System Settings loaded the new code.
 - Open question: follow Cinnamon's Effects off switch (turn all our
   animations off then)? Now half and half: Clutter-eased parts obey it,
   timer-driven ones don't.
