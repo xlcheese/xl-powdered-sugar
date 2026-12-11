@@ -3,7 +3,8 @@
     "name": "xl-Powdered Sugar Animated Icons",
     "description": "Hover and click animations for the icons of Cinnamon's Panel Launchers, Grouped Window List and Window List, and for Show Desktop and the menu button beside them.",
     "cinnamon-version": [
-        "5.4"
+        "5.4",
+        "6.8"
     ],
     "version": "0.33"
 }
