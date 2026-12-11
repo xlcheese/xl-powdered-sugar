@@ -229,6 +229,15 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 0.44 – Fisheye and neighbor lift on whole pixels
+- 0.43: flash gone (CONFIRMED).
+- Slow Fisheye: icon borders wiggled (gear tile worst, GIMP some). Each
+  frame scaled the copy to an in-between size and position, so sharp edges
+  landed between pixels. _setGrowth(f), used by fisheyeSet and nudgeSet:
+  whole-pixel size (round(big*s)/big), and a small extra translation so the
+  left/top edge moves by whole pixels from its rest position (same pixel
+  grid as the panel icon).
+
 ## 0.43 – Fisheye drawing switch without a flash
 - 0.42: Fisheye thumbnails CONFIRMED perfect.
 - Fisheye's drawing switch flashed light: since 0.36 both drawings faded at
