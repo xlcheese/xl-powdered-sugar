@@ -283,6 +283,7 @@ class ZoomLauncher {
         if (this.applet.zoomStyle === "fisheye") {
             if (this.actor.hover) {
                 this._zoomEntered = false;
+                this._watchPreview();
                 this.applet.fisheyeStart();
             } else if (this.applet._fe) {
                 this.applet._fisheyeMenuSync(true, false);
@@ -683,6 +684,7 @@ class ZoomLauncher {
     // zoom, also when it opened before the icon had grown; open it when the
     // pointer went straight up onto the zoom before it had opened.
     _syncPreview() {
+        this._watchPreview();       // Fisheye: icons reached on the zooms only
         const pv = this._preview();
         if (!pv || !pv._hzlWrapped || !pv.actor) return;
         if (pv.visible && this.state === "fisheye" && !this._previewZoomed() && !this.actor.has_pointer) {

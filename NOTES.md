@@ -229,6 +229,14 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 0.41 – Fisheye thumbnails too
+- 0.39/0.40: thumbnails right for the other styles; number boxes show 0.
+  Final screenshot window taken (new wording).
+- Fisheye: thumbnails stayed at the panel and fell away off the panel. The
+  thumbnail was never wrapped: _onHover's Fisheye branch returned before
+  _watchPreview. Now wrapped there and in _syncPreview (icons reached only
+  over the zooms).
+
 ## 0.40 – number boxes show 0
 - Settings window: spin buttons whose value is 0 (Neighbors rise, Extra
   space by default) showed blank. GTK/xapp SpinButton only writes its text
