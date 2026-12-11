@@ -50,8 +50,8 @@ const STYLES = {
 const FISHEYE_TICK_MS = 16;      // pointer check / update interval while active
 const FISHEYE_FOLLOW_MS = 60;    // how quickly sizes follow the pointer (time constant, x speed)
 const FISHEYE_EXIT_MISSES = 3;   // ticks outside the area before shrinking back
-const FISHEYE_ART_UP = 0.02;     // share of the zoom at which an icon switches to its large drawing
-const FISHEYE_ART_DOWN = 0.01;   // ... and back to its small drawing
+const FISHEYE_ART_UP = 0.2;      // share of the zoom at which an icon switches to its large drawing
+const FISHEYE_ART_DOWN = 0.1;    // ... and back to its small drawing
 // Neighbor lift (Smooth, Bouncy, Elastic): icons near the pointer rise a little.
 const NUDGE_STYLES = ["smooth", "bouncy", "elastic"];
 const NUDGE_REACH = 1.5;         // in icons from the pointer: zero lift beyond this
@@ -1858,8 +1858,9 @@ class ZoomLauncher {
             case St.Side.RIGHT: ov.translation_x = -l; break;
             default:            ov.translation_y = -l; break;
         }
-        // Switch drawings with a short cross-fade as soon as the icon starts
-        // to grow, as the other styles do.
+        // Switch drawings with a short cross-fade once the icon has grown a
+        // little: it is growing faster by then, which hides the switch, and
+        // icons further away keep their crisp small drawing.
         if (this.ovSmall) {
             // The top drawing fades over a solid one (fading both at once let
             // the panel show through: a flash). The small one is removed once

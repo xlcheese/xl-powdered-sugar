@@ -229,6 +229,19 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 0.46 – Fisheye switches drawings at 20 % again
+- 0.45 CONFIRMED smooth.
+- The "obvious switch" behind 0.42 was really the flash (fixed in 0.43).
+  User compared with Plank Reloaded, which switches higher up: back to
+  FISHEYE_ART_UP 0.2 / DOWN 0.1; the icon grows faster there, hiding it.
+- Plank Reloaded (zquestz/plank-reloaded) notes: draws each icon every frame
+  at a whole-pixel size from its surface cache (theme lookup per size), so
+  its drawing switch is a hard switch where the theme's best size changes,
+  no fade. Zoom curve 1 - x^2 over one zoomed icon width; the whole dock
+  zoom eases in (EASE_OUT_CUBIC) on enter. Neighbors are pushed apart along
+  the dock so zoomed icons don't overlap (macOS style) - ours overlap.
+  Possible later idea: spread Fisheye zooms apart.
+
 ## 0.45 – 0.44 undone
 - User: 0.44 a step back: growth grainy (1 px steps) when moving slowly,
   some border wiggle left. extension.js back to 0.43. The slight edge
