@@ -229,6 +229,25 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 0.39 – Window List thumbnails stay with the zoom
+- 0.38 CONFIRMED: new applets animate right away.
+- User: WL thumbnail (WindowPreview, a TooltipBase) (1) sometimes closed and
+  reopened at the panel edge while zoomed, (2) moving sideways along the
+  panel, the next icon's thumbnail opened at the panel edge, (3) closed when
+  the pointer left the panel onto the zoom, and never opened if the pointer
+  went up before it had.
+- Causes: TooltipBase hides on the button's leave-event, on its allocation
+  changing (idle _hide) and 500 ms after motion without has_pointer; we only
+  pushed it out in our show() wrapper, when the next icon wasn't zoomed yet.
+- Now: pv.hide is wrapped too: while this icon is zoomed (Fisheye: in focus)
+  and the pointer is past the panel inside our hover area, a hide from a
+  leave/enter/motion or no event is ignored; clicks and keys still close it
+  (and we don't reopen). The follow timer (_syncPreview) keeps it pushed
+  out, opens it after 350 ms on the zoom if it hadn't opened, and in Fisheye
+  closes the old one when focus moves on. zoomOut/fisheyeEnd close a kept
+  thumbnail through pv._hide (so the applet's tooltip erode runs).
+- Screenshot: user stitched 4 panels (settings window in the middle).
+
 ## 0.38 – newly added applets get the animations
 - User: a newly added applet stayed plain until its switch was turned off and
   on. _scan ran once, at idle after the panel box's actor-added, often before

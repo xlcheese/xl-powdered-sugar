@@ -25,6 +25,7 @@ Gettext.bindtextdomain(UUID, GLib.get_home_dir() + "/.local/share/locale");
 function _(str) { return Gettext.dgettext(UUID, str); }
 
 const LOG = "xl-Powdered Sugar: ";
+const PREVIEW_DELAY_MS = 350;  // on the zoom this long before we open its thumbnail ourselves
 const SCAN_RETRY_MS = [0, 500, 1500, 4000];   // look for new applets again after these times
 function logError(e) { global.logError(LOG + e); }
 
@@ -586,51 +587,137 @@ class ZoomLauncher {
     // Move the open menu out past the zoomed icon, so both can be seen.
     _pushMenu(menu) {
         const m = menu.actor;
-        const r = this.zoneRect;
-        if (!m || !r) return;
-        let dx = 0, dy = 0;
-        switch (this.applet.orientation) {
-            case St.Side.TOP:   dy = r.y2 - r.y1; break;
-            case St.Side.LEFT:  dx = r.x2 - r.x1; break;
-            case St.Side.RIGHT: dx = -(r.x2 - r.x1); break;
-            default:            dy = -(r.y2 - r.y1); break;
-        }
+        if (!m || !this.zoneRect) return;
+        const [dx, dy] = this._menuShift();
         m.translation_x = dx;
         m.translation_y = dy;
+    }
+
+    _menuShift() {
+        const r = this.zoneRect;
+        if (!r) return [0, 0];
+        switch (this.applet.orientation) {
+            case St.Side.TOP:   return [0, r.y2 - r.y1];
+            case St.Side.LEFT:  return [r.x2 - r.x1, 0];
+            case St.Side.RIGHT: return [-(r.x2 - r.x1), 0];
+            default:            return [0, -(r.y2 - r.y1)];
+        }
     }
 
     // A hover preview that is a tooltip of the applet's own (Window List
     // thumbnails): when it shows while we're zoomed, lift it above the zoom and
     // move it out past it, like a menu.
+    // The applet hides it when the pointer leaves its button: while the
+    // pointer is on our zoom above the panel, keep it open instead.
     _watchPreview() {
-        let pv = null;
-        try { pv = this.item.preview ? this.item.preview() : null; } catch (e) {}
-        if (!pv || pv._hzlWrapped || typeof pv.show !== "function") return;
-        const show = pv.show;
+        const pv = this._preview();
+        if (!pv || pv._hzlWrapped || typeof pv.show !== "function" || typeof pv.hide !== "function") return;
+        const show = pv.show, hide = pv.hide;
         pv._hzlWrapped = true;
         pv.show = (...args) => {
             const r = show.apply(pv, args);
             try { this._placePreview(pv); } catch (e) {}
             return r;
         };
+        pv.hide = (...args) => {
+            let keep = false;
+            try { keep = this._keepPreview(pv); } catch (e) {}
+            if (keep) return undefined;
+            return hide.apply(pv, args);
+        };
         this._previews = this._previews || [];
         this._previews.push(pv);
+    }
+
+    _preview() {
+        try { return this.item.preview ? this.item.preview() : null; } catch (e) { return null; }
+    }
+
+    // Is this the zoomed icon the pointer is on (Fisheye: the one in focus)?
+    _previewZoomed() {
+        if (this.state === "in" || this.state === "click") return true;
+        return this.state === "fisheye" && !!this.applet._fe && this.applet._fe.focus === this;
+    }
+
+    // Is the pointer off the panel, on the far side from the screen edge?
+    _pointerPastPanel() {
+        const box = this.applet.actor;
+        if (!box) return false;
+        const [bx, by] = box.get_transformed_position();
+        const [bw, bh] = box.get_transformed_size();
+        const [px, py] = global.get_pointer();
+        switch (this.applet.orientation) {
+            case St.Side.TOP:   return py >= by + bh;
+            case St.Side.LEFT:  return px >= bx + bw;
+            case St.Side.RIGHT: return px < bx;
+            default:            return py < by;
+        }
+    }
+
+    _keepPreview(pv) {
+        if (!pv.visible || !this._previewZoomed()) return false;
+        // A click or key press closes it as usual.
+        let ev = null;
+        try { ev = Clutter.get_current_event(); } catch (e) {}
+        if (ev) {
+            const t = ev.type();
+            if (t !== Clutter.EventType.LEAVE && t !== Clutter.EventType.ENTER &&
+                t !== Clutter.EventType.MOTION) {
+                this._previewClosed = true;     // and we don't reopen it
+                return false;
+            }
+        }
+        return this._pointerPastPanel() && this._pointerIn(this.hoverRect);
     }
 
     _placePreview(pv) {
         const act = pv.actor;
         if (!act || !this.overlay) return;
-        const zoomed = this.state === "in" || this.state === "fisheye" || this.state === "click";
-        if (!zoomed) { act.translation_x = 0; act.translation_y = 0; return; }
+        if (!this._previewZoomed()) { act.translation_x = 0; act.translation_y = 0; return; }
         const parent = act.get_parent();
         if (parent) parent.set_child_above_sibling(act, null);
         this._pushMenu({ actor: act });
+    }
+
+    // While zoomed (from the follow timer): keep the thumbnail out past the
+    // zoom, also when it opened before the icon had grown; open it when the
+    // pointer went straight up onto the zoom before it had opened.
+    _syncPreview() {
+        const pv = this._preview();
+        if (!pv || !pv._hzlWrapped || !pv.actor) return;
+        if (pv.visible && this.state === "fisheye" && !this._previewZoomed() && !this.actor.has_pointer) {
+            this._closePreview();       // Fisheye moved on to another icon
+            return;
+        }
+        if (pv.visible) {
+            const [dx, dy] = this._previewZoomed() ? this._menuShift() : [0, 0];
+            if (pv.actor.translation_x !== dx || pv.actor.translation_y !== dy) this._placePreview(pv);
+            return;
+        }
+        if (this._previewClosed || !this._previewZoomed() || this.actor.has_pointer) return;
+        if (nowMs() - (this._zoomedAt || 0) < PREVIEW_DELAY_MS) return;
+        if (this._pointerPastPanel() && this._pointerIn(this.hoverRect)) {
+            try { pv.show(); } catch (e) {}
+        }
+    }
+
+    // The zoom has ended: close a thumbnail we kept open (unless the pointer
+    // is back on the button, where the applet looks after it).
+    _closePreview() {
+        const pv = this._preview();
+        if (!pv || !pv._hzlWrapped || !pv.visible) return;
+        if (this.actor && this.actor.has_pointer) return;
+        try {
+            if (typeof pv._hide === "function") pv._hide();
+            else pv.hide();
+        } catch (e) {}
     }
 
     _unwatchPreviews() {
         for (let pv of (this._previews || [])) {
             try {
                 delete pv.show;              // back to the class's own
+                delete pv.hide;
                 delete pv._hzlWrapped;
                 if (pv.actor) { pv.actor.translation_x = 0; pv.actor.translation_y = 0; }
             } catch (e) {}
@@ -1131,6 +1218,8 @@ class ZoomLauncher {
         Main.uiGroup.set_child_above_sibling(ov, null);
         this._addBadges(ov, big, px, py, ox, oy);
         this._anchor = this._followPos();
+        this._zoomedAt = nowMs();
+        this._previewClosed = false;
         this._startFollow();
         this._keepUnder(ov);
         ov.show();
@@ -1215,6 +1304,7 @@ class ZoomLauncher {
                 return GLib.SOURCE_REMOVE;
             }
             try { this._follow(); } catch (e) {}
+            try { this._syncPreview(); } catch (e) {}
             return GLib.SOURCE_CONTINUE;
         });
     }
@@ -1322,6 +1412,7 @@ class ZoomLauncher {
         this._hideTip();
         if (this.state !== "in") return;
         this.state = "out";
+        this._closePreview();
         this._removeZone();
         this._debugEnd("grow (interrupted)");
         this._debugStart();
@@ -1369,6 +1460,7 @@ class ZoomLauncher {
 
     _clicked() {
         if (!this.overlay) return;
+        this._previewClosed = true;
         const a = this.applet;
         // Spin: a click gives the wheel a push (it eases back to its set speed).
         if (a.zoomStyle === "spin" && a.spinPush && this._spinId &&
@@ -1823,6 +1915,7 @@ class ZoomLauncher {
         if (this.state !== "fisheye") return;
         this._hideTip();
         this.state = "out";
+        this._closePreview();
         this._finishOut();
     }
 
