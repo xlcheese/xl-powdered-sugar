@@ -1729,6 +1729,7 @@ class ZoomLauncher {
             this._cancelAfterPaint();
             this._finishOut();
         }
+        this._refreshIcon();       // the picture may have changed since we attached
         if (!this._setupOverlay(true)) return false;
         this.state = "fisheye";
         this.fe = 0;               // current share of the zoom, 0..1
@@ -1770,6 +1771,7 @@ class ZoomLauncher {
     nudgeBegin() {
         if (!this.overlay || this.applet.dragHold) return false;
         if (this.state !== "idle") return false;
+        this._refreshIcon();
         if (!this._setupOverlay(true)) return false;
         this.state = "nudge";
         this.nf = 0;

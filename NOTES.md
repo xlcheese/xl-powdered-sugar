@@ -229,6 +229,20 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 0.35 – Fisheye and neighbor lift pick up a changed picture
+- Beta VM (Wayland): Window List with Fisheye grew a blurry, scaled-up small
+  picture; our own window didn't show its zoom drawing. Normal zoom and the
+  other applets were fine. WL applet code is identical in 6.8.6 (diffed), so
+  the cause is Wayland/6.8 core or the VM.
+- Found: zoomIn refreshes the drawings when the applet changed the picture
+  after we attached (_refreshIcon), but fisheyeBegin and nudgeBegin didn't.
+  Now they do. On Wayland a window's picture/app match can arrive late.
+- Decision: our animations stay on even when Cinnamon's effects are off.
+  Grow and Flip use Clutter easing, which Cinnamon skips when it turns
+  animations off (seen on the VM without 3D). If that also happens on real
+  hardware with Effects off, move grow/Flip to our own timer like Spin.
+  Test: 22.3 desktop, Effects off, hover.
+
 ## 0.34 – joins reach across separators
 - 0.33 tested on the Mint beta (Cinnamon 6.8.6) in a VM: works.
   Without 3D in the VM (llvmpipe) Cinnamon turns animations off: eased parts
