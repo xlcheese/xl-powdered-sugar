@@ -50,8 +50,8 @@ const STYLES = {
 const FISHEYE_TICK_MS = 16;      // pointer check / update interval while active
 const FISHEYE_FOLLOW_MS = 60;    // how quickly sizes follow the pointer (time constant, x speed)
 const FISHEYE_EXIT_MISSES = 3;   // ticks outside the area before shrinking back
-const FISHEYE_ART_UP = 0.2;      // share of the zoom at which an icon switches to its large drawing
-const FISHEYE_ART_DOWN = 0.1;    // ... and back to its small drawing
+const FISHEYE_ART_UP = 0.02;     // share of the zoom at which an icon switches to its large drawing
+const FISHEYE_ART_DOWN = 0.01;   // ... and back to its small drawing
 // Neighbor lift (Smooth, Bouncy, Elastic): icons near the pointer rise a little.
 const NUDGE_STYLES = ["smooth", "bouncy", "elastic"];
 const NUDGE_REACH = 1.5;         // in icons from the pointer: zero lift beyond this
@@ -635,9 +635,14 @@ class ZoomLauncher {
     }
 
     // Is this the zoomed icon the pointer is on (Fisheye: the one in focus)?
+    // Fisheye: the icon whose button the pointer is on (its thumbnail is the
+    // one open; near the button's far end another icon can be in focus), or
+    // the one in focus when the pointer is up on the zooms.
     _previewZoomed() {
         if (this.state === "in" || this.state === "click") return true;
-        return this.state === "fisheye" && !!this.applet._fe && this.applet._fe.focus === this;
+        if (this.state !== "fisheye") return false;
+        if (this.actor && this.actor.has_pointer) return true;
+        return !!this.applet._fe && this.applet._fe.focus === this;
     }
 
     // Is the pointer off the panel, on the far side from the screen edge?
@@ -1853,8 +1858,8 @@ class ZoomLauncher {
             case St.Side.RIGHT: ov.translation_x = -l; break;
             default:            ov.translation_y = -l; break;
         }
-        // Switch drawings with a short cross-fade once the icon has grown a little,
-        // so icons further away keep their crisp small drawing.
+        // Switch drawings with a short cross-fade as soon as the icon starts
+        // to grow, as the other styles do.
         if (this.ovSmall) {
             // The small drawing goes too, or it would show, stretched and
             // blurry, around the large one's edges.

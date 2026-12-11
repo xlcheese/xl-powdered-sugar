@@ -229,6 +229,17 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 0.42 – Fisheye: thumbnail of the hovered button, earlier drawing switch
+- 0.41: Fisheye thumbnails sit past the zoom and stay open over the zoom.
+- Video: moving slowly from icon to icon the thumbnail dropped to the panel
+  edge while the pointer was on the far end of a button. WL buttons are wide
+  (icon + title); there the nearest icon center, the Fisheye focus, is the
+  next button's icon, so the open thumbnail's icon didn't count as zoomed.
+  _previewZoomed in Fisheye: the button under the pointer, else the focus.
+- Fisheye switched to the large drawing at 20 % of the zoom
+  (FISHEYE_ART_UP 0.2): a visible fade mid-grow. Now 0.02 / 0.01, at the
+  start like the other styles.
+
 ## 0.41 – Fisheye thumbnails too
 - 0.39/0.40: thumbnails right for the other styles; number boxes show 0.
   Final screenshot window taken (new wording).
