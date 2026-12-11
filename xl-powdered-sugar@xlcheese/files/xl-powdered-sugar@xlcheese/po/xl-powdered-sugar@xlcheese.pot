@@ -3,7 +3,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: xl-powdered-sugar@xlcheese 0.39\n"
+"Project-Id-Version: xl-powdered-sugar@xlcheese 0.40\n"
 "Report-Msgid-Bugs-To: https://github.com/linuxmint/cinnamon-spices-extensions/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -65,51 +65,51 @@ msgstr ""
 msgid "Follows the pointer: the nearest icon grows the most, its neighbors a little less"
 msgstr ""
 
-#. style_picker.py:359
+#. style_picker.py:382
 msgid "Press"
 msgstr ""
 
-#. style_picker.py:359
+#. style_picker.py:382
 msgid "Dips in, as if pressed, and springs back"
 msgstr ""
 
-#. style_picker.py:360
+#. style_picker.py:383
 msgid "Pulse"
 msgstr ""
 
-#. style_picker.py:360
+#. style_picker.py:383
 msgid "Swells briefly, then settles"
 msgstr ""
 
-#. style_picker.py:361
+#. style_picker.py:384
 msgid "Hop"
 msgstr ""
 
-#. style_picker.py:361
+#. style_picker.py:384
 msgid "Hops away from the panel and lands with a little bounce"
 msgstr ""
 
-#. style_picker.py:362
+#. style_picker.py:385
 msgid "Ripple"
 msgstr ""
 
-#. style_picker.py:362
+#. style_picker.py:385
 msgid "A fading copy ripples out from the icon"
 msgstr ""
 
-#. style_picker.py:363
+#. style_picker.py:386
 msgid "Jello"
 msgstr ""
 
-#. style_picker.py:363
+#. style_picker.py:386
 msgid "Squashes and stretches, wobbling to rest"
 msgstr ""
 
-#. style_picker.py:364
+#. style_picker.py:387
 msgid "Off"
 msgstr ""
 
-#. style_picker.py:364
+#. style_picker.py:387
 msgid "No click animation"
 msgstr ""
 

@@ -6,7 +6,7 @@ import copy
 import math
 import gi
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk
+from gi.repository import Gtk, GLib
 from xapp.SettingsWidgets import SettingsWidget
 import gettext
 import os
@@ -64,9 +64,32 @@ CURVES = {
 GROW_TIME = {"smooth": 1.0, "bouncy": 1.4, "elastic": 2.0}
 
 
+# Cinnamon's number boxes start out blank when their value is 0 (GTK only
+# writes the number in once the value changes). Write it in for every number
+# box of this settings window.
+def show_zero_values(widget):
+    def walk(w):
+        if isinstance(w, Gtk.SpinButton):
+            if w.get_text() == "":
+                w.set_text("%.*f" % (w.get_digits(), w.get_value()))
+        elif isinstance(w, Gtk.Container):
+            for c in w.get_children():
+                walk(c)
+
+    def run():
+        top = widget.get_toplevel()
+        if top is not None and top.is_toplevel():
+            walk(top)
+        return GLib.SOURCE_REMOVE
+
+    GLib.timeout_add(500, run)
+    widget.connect("map", lambda *a: GLib.idle_add(run))
+
+
 class StylePicker(SettingsWidget):
     def __init__(self, info, key, settings):
         super(StylePicker, self).__init__()
+        show_zero_values(self)
         self.key = key
         # One picker per settings page: "pl-zoom-style" works with "pl-zoom-percent",
         # "pl-lift" and "pl-style-sizes"; a plain "zoom-style" with the plain keys.

@@ -229,6 +229,13 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 0.40 – number boxes show 0
+- Settings window: spin buttons whose value is 0 (Neighbors rise, Extra
+  space by default) showed blank. GTK/xapp SpinButton only writes its text
+  when the value changes. style_picker.py show_zero_values(): after the
+  window is built (and whenever our picker is mapped) it writes the value
+  into any blank Gtk.SpinButton of the window. Text only; no setting written.
+
 ## 0.39 – Window List thumbnails stay with the zoom
 - 0.38 CONFIRMED: new applets animate right away.
 - User: WL thumbnail (WindowPreview, a TooltipBase) (1) sometimes closed and
