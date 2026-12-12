@@ -4,7 +4,7 @@
 
 <h1 align="center">xl-Powdered Sugar Animated Icons</h1>
 
-<p align="center">Hover and click animations for the icons in your Cinnamon panel. Add a little bling to your desktop without giving up the practicality and flexibility of the standard panel.</p>
+<p align="center">Add a little bling to your desktop without giving up the practicality and flexibility of the standard Cinnamon panel.</p>
 
 xl-Powdered Sugar is an extension for the Cinnamon desktop (Linux Mint). It adds
 hover and click animations to the icons of Cinnamon's existing **Panel Launchers**,
