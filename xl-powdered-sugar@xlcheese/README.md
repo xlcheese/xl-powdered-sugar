@@ -14,6 +14,9 @@ settings and Cinnamon's updates.
   space between icons.
 - **Show Desktop and the menu button** (Cinnamon's Menu or Cinnamenu) can take
   the animations of the applet next to them.
+- **Lift shadow:** as an icon zooms toward you, it casts a soft shadow toward
+  the panel that grows with it (lighter on light panels, darker on dark ones).
+  Icons at rest keep their usual look.
 - Window List thumbnails and Grouped Window List previews stay above the
   zoomed icon.
 - Works on panels at the bottom, top, left or right, on X11 and Wayland.
@@ -23,8 +26,8 @@ settings and Cinnamon's updates.
 1. Turn the extension on in **System Settings > Extensions**.
 2. Open its settings (the gear button) and pick the animations for each
    applet. Each applet has its own page; the **General** page holds the
-   switches for Show Desktop, the menu button and the theme's hover
-   highlight.
+   switches for the lift shadow, Show Desktop, the menu button and the
+   theme's hover highlight.
 
 Turning an applet's switch off leaves it exactly as Cinnamon draws it.
 
