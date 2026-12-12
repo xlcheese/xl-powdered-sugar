@@ -6,7 +6,7 @@ icons of Cinnamon's existing **Panel Launchers**, **Grouped Window List** and
 
 ## Features
 
-- **Hover animations:** Smooth, Bouncy, Elastic, Spin, Flip and Fisheye.
+- **Hover animations:** Smooth, Bouncy, Elastic, Spin, Flip and Fisheye.  Spin is my personal favorite.
 - **Click animations:** Press, Pulse, Hop, Ripple and Jello (or Off).
 - **Settings for each applet:** its own animations, speed, icon size on hover,
   lift away from the panel, neighbors rising as the pointer nears, and extra
