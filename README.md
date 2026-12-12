@@ -7,11 +7,11 @@
 <p align="center">Hover and click animations for the icons in your Cinnamon panel.</p>
 
 xl-Powdered Sugar is an extension for the Cinnamon desktop (Linux Mint). It adds
-hover and click animations to the icons of Cinnamon's own **Panel Launchers**,
-**Grouped Window List** and **Window List** applets. It doesn't replace them:
-you keep your applets, their settings, and every update Cinnamon brings.
+hover and click animations to the icons of Cinnamon's existing **Panel Launchers**,
+**Grouped Window List** and **Window List** applets. It doesn't replace these applets.  Your settings are retained and they receive updates as Cinnamon provides them. 
 
 <!-- VIDEO: a short overview clip. Drag the .mp4 file onto this line in the GitHub editor. -->
+https://github.com/user-attachments/assets/88c9b1d4-9f2c-4e86-816d-5a8bafc144ef
 
 ![Screenshot: four panels with animated icons, and the settings window](xl-powdered-sugar@xlcheese/screenshot.png)
 
@@ -26,11 +26,16 @@ you keep your applets, their settings, and every update Cinnamon brings.
 - **Lift shadow:** as an icon zooms toward you, it casts a soft shadow toward
   the panel that grows with it. Icons at rest keep their usual look.
 - **Thumbnails stay visible:** window previews move out past the zoomed icon.
-- Works with panels on any side of the screen, on X11 and Wayland.
+- Works with panels on top, bottom, left, or right of the screen on both X11 and Wayland .
 
 ## Hover Animations
 
 <!-- VIDEO: Smooth, Bouncy, Elastic, Spin and Flip. -->
+https://github.com/user-attachments/assets/bb4a6a9c-8ca4-41b5-a36d-9331ef27c3d8
+https://github.com/user-attachments/assets/f73db730-ace7-4b52-bf1a-f9b9e2f18797
+https://github.com/user-attachments/assets/5261116b-88fc-4893-891e-de0c3329106f
+https://github.com/user-attachments/assets/56942b48-8ee6-4d24-a174-76e58401a6e6
+https://github.com/user-attachments/assets/e4cd0224-76af-4ae5-8b69-70d7cb041ad5
 
 | Style | What it does |
 | --- | --- |
@@ -44,10 +49,12 @@ you keep your applets, their settings, and every update Cinnamon brings.
 ### Fisheye
 
 <!-- VIDEO: a slow and a fast sweep with Fisheye. -->
+https://github.com/user-attachments/assets/f1dc5f55-ac4a-4bf6-bac2-eff5afe0211c
 
 ## Click Animations
 
 <!-- VIDEO: Press, Pulse, Hop, Ripple and Jello. -->
+https://github.com/user-attachments/assets/cbf84329-0590-4fbc-be25-2b441d81f768
 
 | Style | What it does |
 | --- | --- |
@@ -60,10 +67,12 @@ you keep your applets, their settings, and every update Cinnamon brings.
 ## Window List Thumbnails
 
 <!-- VIDEO: hovering Window List icons with thumbnails showing above the zoom. -->
+https://github.com/user-attachments/assets/22b2b6a1-1305-4979-ab6c-3bedeceaa408
 
 ## Show Desktop and the Menu Button
 
 <!-- VIDEO: the menu button and Show Desktop animating with the applet beside them. -->
+https://github.com/user-attachments/assets/e4b59aca-ef50-4e19-a21d-0c053e8d23cf
 
 Turn these on in the **General** tab. Show Desktop or the menu button then takes
 the animations of the Panel Launchers, Grouped Window List or Window List applet
