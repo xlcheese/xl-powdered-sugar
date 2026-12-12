@@ -1,12 +1,12 @@
 # xl-Powdered Sugar Animated Icons
 
-Add a little bling to your desktop without giving up the practicality and flexibility of the standard Cinnamon panel. Adds hover and click animations to the
+Add a little bling to your desktop without giving up the practicality and flexibility of the standard Cinnamon panel. It adds hover and click animations to the
 icons of Cinnamon's existing **Panel Launchers**, **Grouped Window List** and
-**Window List** applets.  It doesn't replace these applets. Your settings are retained and they receive updates as Cinnamon provides them.
+**Window List** applets.  It doesn't replace these applets. They keep your settings and still get Cinnamon's updates.
 
 ## Features
 
-- **Hover animations:** Smooth, Bouncy, Elastic, Spin, Flip and Fisheye.  Spin is my personal favorite.
+- **Hover animations:** Smooth, Bouncy, Elastic, Spin, Flip and Fisheye.  Spin is my personal favorite, so it's set as the default.
 - **Click animations:** Press, Pulse, Hop, Ripple and Jello (or Off).
 - **Settings for each applet:** its own animations, speed, icon size on hover,
   lift away from the panel, neighbors rising as the pointer nears, and extra
