@@ -229,6 +229,16 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 1.0 – release candidate for Spices
+- cinnamon-version ["6.6", "6.8"] (user: Mint 22.3 = 6.6.9, beta = 6.8.6).
+  Cinnamon treats the list as minimums (versionCheck: current >= any
+  listed), so 6.6 means 6.6 and newer. Lower it if an older Mint passes
+  (21.3 = Cinnamon 6.0).
+- Spices validate-spice (from linuxmint/cinnamon-spices-extensions) run on
+  a copy: "No errors found". .pot also passes xgettext and msgfmt -c.
+- Internal marker properties _hzl/_hzlWrapped renamed _xlps/_xlpsWrapped.
+- tools/make-pot.py writes the full standard header (translators' tools).
+
 ## 0.47 – lift shadow (first release feature)
 - CONFIRMED on Mint 22.3 (X11) and the Mint beta (Wayland).
 - 0.46 CONFIRMED a little better (Fisheye switch at 20 %).

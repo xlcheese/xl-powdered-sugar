@@ -797,9 +797,9 @@ class ZoomLauncher {
     // pointer is on our zoom above the panel, keep it open instead.
     _watchPreview() {
         const pv = this._preview();
-        if (!pv || pv._hzlWrapped || typeof pv.show !== "function" || typeof pv.hide !== "function") return;
+        if (!pv || pv._xlpsWrapped || typeof pv.show !== "function" || typeof pv.hide !== "function") return;
         const show = pv.show, hide = pv.hide;
-        pv._hzlWrapped = true;
+        pv._xlpsWrapped = true;
         pv.show = (...args) => {
             const r = show.apply(pv, args);
             try { this._placePreview(pv); } catch (e) {}
@@ -876,7 +876,7 @@ class ZoomLauncher {
     _syncPreview() {
         this._watchPreview();       // Fisheye: icons reached on the zooms only
         const pv = this._preview();
-        if (!pv || !pv._hzlWrapped || !pv.actor) return;
+        if (!pv || !pv._xlpsWrapped || !pv.actor) return;
         if (pv.visible && this.state === "fisheye" && !this._previewZoomed() && !this.actor.has_pointer) {
             this._closePreview();       // Fisheye moved on to another icon
             return;
@@ -897,7 +897,7 @@ class ZoomLauncher {
     // is back on the button, where the applet looks after it).
     _closePreview() {
         const pv = this._preview();
-        if (!pv || !pv._hzlWrapped || !pv.visible) return;
+        if (!pv || !pv._xlpsWrapped || !pv.visible) return;
         if (this.actor && this.actor.has_pointer) return;
         try {
             if (typeof pv._hide === "function") pv._hide();
@@ -910,7 +910,7 @@ class ZoomLauncher {
             try {
                 delete pv.show;              // back to the class's own
                 delete pv.hide;
-                delete pv._hzlWrapped;
+                delete pv._xlpsWrapped;
                 if (pv.actor) { pv.actor.translation_x = 0; pv.actor.translation_y = 0; }
             } catch (e) {}
         }
@@ -2832,10 +2832,10 @@ class GroupedWindowListHost extends ZoomHost {
     }
 
     _spaceGroup(g, extra) {
-        if (!g._hzl) {
+        if (!g._xlps) {
             if (extra === 0) return;      // nothing to change
             const orig = g.setMargin;
-            g._hzl = { applied: 0 };
+            g._xlps = { applied: 0 };
             g.setMargin = () => {
                 orig.call(g);
                 const ex = this.spacingExtra;
@@ -2846,8 +2846,8 @@ class GroupedWindowListHost extends ZoomHost {
                 g.actor.style = (g.actor.style || "") + "margin-" + dir + ":" + (sp + ex) + "px;";
             };
         }
-        if (g._hzl.applied !== extra) {
-            g._hzl.applied = extra;
+        if (g._xlps.applied !== extra) {
+            g._xlps.applied = extra;
             // Its setActorAttributes resets the style and calls setMargin.
             try { g.setActorAttributes(); } catch (e) { logError(e); }
         }
@@ -2858,10 +2858,10 @@ class GroupedWindowListHost extends ZoomHost {
         if (!a) return;
         for (let ws of (a.workspaces || [])) {
             for (let g of ((ws && ws.appGroups) || [])) {
-                if (!g || !g._hzl) continue;
-                const changed = g._hzl.applied !== 0;
+                if (!g || !g._xlps) continue;
+                const changed = g._xlps.applied !== 0;
                 delete g.setMargin;              // back to the class's own
-                delete g._hzl;
+                delete g._xlps;
                 if (changed) { try { g.setActorAttributes(); } catch (e) {} }
             }
         }

@@ -112,8 +112,8 @@ rm -r ~/.local/share/cinnamon/extensions/xl-powdered-sugar@xlcheese
 
 ## Compatibility
 
-Tested on Linux Mint 22.3 and on the Linux Mint beta with Cinnamon 6.8, on
-both X11 and Wayland.
+Tested on Linux Mint 22.3 (Cinnamon 6.6) and on the Linux Mint beta
+(Cinnamon 6.8), on both X11 and Wayland. Needs Cinnamon 6.6 or newer.
 
 ## Troubleshooting
 

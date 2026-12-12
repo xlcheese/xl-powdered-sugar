@@ -3,8 +3,8 @@
     "name": "xl-Powdered Sugar Animated Icons",
     "description": "Animated icons for the Cinnamon panel. Adds customizable animations to Cinnamon's Panel Launchers, Window List and Grouped Window List, and to the Show Desktop and menu buttons beside them.",
     "cinnamon-version": [
-        "5.4",
+        "6.6",
         "6.8"
     ],
-    "version": "0.47"
+    "version": "1.0"
 }

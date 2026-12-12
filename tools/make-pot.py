@@ -67,9 +67,15 @@ out = ['# Translation template for xl-Powdered Sugar Animated Icons.',
        'msgstr ""',
        '"Project-Id-Version: %s %s\\n"' % (UUID, meta.get("version", "")),
        '"Report-Msgid-Bugs-To: https://github.com/linuxmint/cinnamon-spices-extensions/issues\\n"',
+       '"POT-Creation-Date: %s\\n"' % __import__("time").strftime("%Y-%m-%d %H:%M%z"),
+       '"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\\n"',
+       '"Last-Translator: FULL NAME <EMAIL@ADDRESS>\\n"',
+       '"Language-Team: LANGUAGE <LL@li.org>\\n"',
+       '"Language: \\n"',
        '"MIME-Version: 1.0\\n"',
        '"Content-Type: text/plain; charset=UTF-8\\n"',
        '"Content-Transfer-Encoding: 8bit\\n"',
+       '"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\\n"',
        '']
 for text, refs in entries.items():
     for r in refs:
