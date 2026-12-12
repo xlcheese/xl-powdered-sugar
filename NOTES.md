@@ -230,6 +230,7 @@
   required; README.md optional and shown on the site.
 
 ## 0.47 – lift shadow (first release feature)
+- CONFIRMED on Mint 22.3 (X11) and the Mint beta (Wayland).
 - 0.46 CONFIRMED a little better (Fisheye switch at 20 %).
 - General > Panel Icons: "Cast a soft shadow as icons zoom" (lift-shadow,
   default on). Presets hard-coded (user: one switch, no sliders):
