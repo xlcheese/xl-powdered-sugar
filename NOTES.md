@@ -229,9 +229,10 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
-## Translations – first pass (de, es, fr, it, pt_BR)
-- po/{de,es,fr,it,pt_BR}.po, 80/80 strings each, built from the .pot by
-  scratchpad tr/make_po.py. Applet names, Menu, Show Desktop, Behavior,
+## Translations – first pass (de, es, fr, it, nl, pl, pt_BR, ru)
+- po/{de,es,fr,it,nl,pl,pt_BR,ru}.po, 80/80 strings each, built from the .pot by
+  scratchpad tr/make_po.py and make_po2.py (nl, pl, ru; pl/ru "icons" unit
+  is "szt."/"шт." since the number is 1–3). Applet names, Menu, Show Desktop, Behavior,
   General, Troubleshooting and Looking Glass taken from Cinnamon's own
   translations (linuxmint/cinnamon-translations) so they match the user's
   panel. Header says "First pass, not yet reviewed by a native speaker."
