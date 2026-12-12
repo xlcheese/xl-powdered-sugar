@@ -229,6 +229,17 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 1.0.1 – Grouped Window List measures its picture
+- User (recording videos): Fisheye on GWL, every icon jumped up 1 px when
+  hovering; joined Show Desktop/Menu didn't. GWL's iconBox is a
+  Cinnamon.Slicer like WL's: with "Scale to panel size exactly" it paints
+  its child a pixel off (the 0.30 WL fix). GWL had no measure(), so the
+  copies sat on the box. Fisheye shows all copies at once, so the whole row
+  moved; other styles hide it in the zoom.
+- groupItem: measure: () => group.iconBox.get_child(), and followButton:
+  true (_followPos keeps following the button: GWL's own launch animation
+  scales the box).
+
 ## 1.0 – release candidate for Spices
 - cinnamon-version ["6.6", "6.8"] (user: Mint 22.3 = 6.6.9, beta = 6.8.6).
   Cinnamon treats the list as minimums (versionCheck: current >= any

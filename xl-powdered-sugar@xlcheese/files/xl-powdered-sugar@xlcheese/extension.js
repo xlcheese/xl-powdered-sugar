@@ -457,7 +457,7 @@ class ZoomLauncher {
     // centers its new picture a moment later). Others: the button (the
     // applets' own click animations scale the icon).
     _followPos() {
-        if (this.item.measure) {
+        if (this.item.measure && !this.item.followButton) {
             const r = this._picRect();
             return [r.x, r.y];
         }
@@ -2999,6 +2999,10 @@ function groupItem(group) {
         actor: group.actor,
         draggable: group._draggable || null,
         icon: group.iconBox,         // the applet swaps the icon inside; the box stays
+        // Where the picture is really drawn: the box (a Cinnamon.Slicer, as in
+        // Window List) can draw it a pixel off when the icon is larger than it.
+        measure: () => group.iconBox.get_child(),
+        followButton: true,          // its own launch animation scales the box
         gicon: gicon,
         liveGicon: () => groupGicon(group),
         hasWindowIcon: () => boxHasWindowIcon(group.iconBox),
