@@ -8,7 +8,7 @@
 
 xl-Powdered Sugar is an extension for the Cinnamon desktop (Linux Mint). It adds
 hover and click animations to the icons of Cinnamon's existing **Panel Launchers**,
-**Grouped Window List** and **Window List** applets. It doesn't replace these applets.  Your settings are retained and they receive updates as Cinnamon provides them. 
+**Grouped Window List** and **Window List** applets. It doesn't replace these applets. They keep your settings and still get Cinnamon's updates. 
 
 <!-- VIDEO: a short overview clip. Drag the .mp4 file onto this line in the GitHub editor. -->
 https://github.com/user-attachments/assets/88c9b1d4-9f2c-4e86-816d-5a8bafc144ef
@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/88c9b1d4-9f2c-4e86-816d-5a8bafc144ef
 
 ## Features
 
-- **Six hover animations:** Smooth, Bouncy, Elastic, Spin, Flip and Fisheye.  Spin is my personal favorite.  
+- **Six hover animations:** Smooth, Bouncy, Elastic, Spin, Flip and Fisheye. Spin is my personal favorite, so it's set as the default.
 - **Five click animations:** Press, Pulse, Hop, Ripple and Jello (or none).
 - **Settings for each applet:** pick different animations for Panel Launchers,
   Grouped Window List and Window List.
