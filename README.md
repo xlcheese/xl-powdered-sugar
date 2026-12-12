@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/88c9b1d4-9f2c-4e86-816d-5a8bafc144ef
 ## Features
 
 - **Six hover animations:** Smooth, Bouncy, Elastic, Spin, Flip and Fisheye. Spin is my personal favorite, so it's set as the default.
-- **Five click animations:** Press, Pulse, Hop, Ripple and Jello (or none).
+- **Five click animations:** Press, Pulse, Hop, Ripple and Jello (or Off).
 - **Settings for each applet:** pick different animations for Panel Launchers,
   Grouped Window List and Window List.
 - **Show Desktop and the menu button** (Cinnamon's Menu or Cinnamenu) can join
@@ -26,7 +26,7 @@ https://github.com/user-attachments/assets/88c9b1d4-9f2c-4e86-816d-5a8bafc144ef
 - **Lift shadow:** as an icon zooms toward you, it casts a soft shadow toward
   the panel that grows with it. Icons at rest keep their usual look.
 - **Thumbnails stay visible:** window previews move out past the zoomed icon.
-- Works with panels on top, bottom, left, or right of the screen on both X11 and Wayland .
+- Works with panels on top, bottom, left or right of the screen on both X11 and Wayland.
 
 ## Hover Animations
 
@@ -78,9 +78,9 @@ https://github.com/user-attachments/assets/22b2b6a1-1305-4979-ab6c-3bedeceaa408
 <!-- VIDEO: the menu button and Show Desktop animating with the applet beside them. -->
 https://github.com/user-attachments/assets/e4b59aca-ef50-4e19-a21d-0c053e8d23cf
 
-Turn these on in the **General** tab. Not to be left out in the cold, Show Desktop and the menu button then takes
+Turn these on in the **General** tab. Not to be left out in the cold, Show Desktop and the menu button then take
 the animations of the Panel Launchers, Grouped Window List or Window List applet
-right beside it. Separators between them are fine.
+right beside them. Separators between them are fine.
 
 ## Settings
 
