@@ -32,9 +32,13 @@ https://github.com/user-attachments/assets/88c9b1d4-9f2c-4e86-816d-5a8bafc144ef
 
 <!-- VIDEO: Smooth, Bouncy, Elastic, Spin and Flip. -->
 https://github.com/user-attachments/assets/bb4a6a9c-8ca4-41b5-a36d-9331ef27c3d8
+
 https://github.com/user-attachments/assets/f73db730-ace7-4b52-bf1a-f9b9e2f18797
+
 https://github.com/user-attachments/assets/5261116b-88fc-4893-891e-de0c3329106f
+
 https://github.com/user-attachments/assets/56942b48-8ee6-4d24-a174-76e58401a6e6
+
 https://github.com/user-attachments/assets/e4cd0224-76af-4ae5-8b69-70d7cb041ad5
 
 | Style | What it does |
