@@ -229,6 +229,15 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## Translations – first pass (de, es, fr, it, pt_BR)
+- po/{de,es,fr,it,pt_BR}.po, 80/80 strings each, built from the .pot by
+  scratchpad tr/make_po.py. Applet names, Menu, Show Desktop, Behavior,
+  General, Troubleshooting and Looking Glass taken from Cinnamon's own
+  translations (linuxmint/cinnamon-translations) so they match the user's
+  panel. Header says "First pass, not yet reviewed by a native speaker."
+- msgfmt -c OK; validate-spice OK. When the .pot changes, run msgmerge -U
+  on each .po.
+
 ## 1.0.1 – Grouped Window List measures its picture
 - User (recording videos): Fisheye on GWL, every icon jumped up 1 px when
   hovering; joined Show Desktop/Menu didn't. GWL's iconBox is a
