@@ -237,6 +237,9 @@
 - Spices validate-spice (from linuxmint/cinnamon-spices-extensions) run on
   a copy: "No errors found". .pot also passes xgettext and msgfmt -c.
 - Internal marker properties _hzl/_hzlWrapped renamed _xlps/_xlpsWrapped.
+- Decision: Spin default stays 100 % with no lift, so the lift shadow does
+  not show with default settings (only on Hop). User likes the calm spin in
+  place.
 - tools/make-pot.py writes the full standard header (translators' tools).
 
 ## 0.47 – lift shadow (first release feature)
