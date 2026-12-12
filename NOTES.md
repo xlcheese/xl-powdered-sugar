@@ -229,6 +229,21 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## Idea in design: lift shadow (after Spices or for the first release)
+- No shadow at rest (stock look). While an icon zooms, it casts a shadow of
+  its own silhouette that grows with the zoom: fades in from 0, falls toward
+  the panel (style A, light from straight above), stays nearer the panel
+  than the icon (follows growth, ~70 % of lift), softer and a bit lighter
+  higher up. Also masks the slow-Fisheye edge shimmer.
+- Mockup: claude.ai artifact "Lift shadow mockup" (user's). User picked A:
+  distance 11 px, softness 16 px; darkness 25 % on a light panel, 80 % on a
+  dark panel, in between by the panel's perceived lightness (cube root of
+  relative luminance) read from the panel's theme background color.
+- Plan: one extra layer per zoom copy: the icon tinted black (any picture,
+  window pictures too), blurred small and drawn larger; per frame only
+  position, scale and opacity change. Flip narrows it, Hop shrinks it in
+  the air.
+
 ## 0.46 – Fisheye switches drawings at 20 % again
 - 0.45 CONFIRMED smooth.
 - The "obvious switch" behind 0.42 was really the flash (fixed in 0.43).
