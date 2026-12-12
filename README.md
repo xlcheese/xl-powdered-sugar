@@ -23,6 +23,8 @@ you keep your applets, their settings, and every update Cinnamon brings.
   Grouped Window List and Window List.
 - **Show Desktop and the menu button** (Cinnamon's Menu or Cinnamenu) can join
   in and animate with the applet next to them.
+- **Lift shadow:** as an icon zooms toward you, it casts a soft shadow toward
+  the panel that grows with it. Icons at rest keep their usual look.
 - **Thumbnails stay visible:** window previews move out past the zoomed icon.
 - Works with panels on any side of the screen, on X11 and Wayland.
 
@@ -77,7 +79,8 @@ xl-Powdered Sugar and click the gear button.
   the speed, icon size on hover, lift away from the panel, neighbors rising as
   the pointer nears, and extra space between icons. Each hover style remembers
   its own size and lift.
-- **General tab:** hide the theme's hover highlight behind animated icons,
+- **General tab:** turn the lift shadow on or off, hide the theme's hover
+  highlight behind animated icons,
   join Show Desktop and the menu button, and turn on a debug log.
 
 ## Install
