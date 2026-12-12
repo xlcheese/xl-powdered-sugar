@@ -1,9 +1,8 @@
 # xl-Powdered Sugar Animated Icons
 
-Animated icons for the Cinnamon panel. Adds hover and click animations to the
-icons of Cinnamon's own **Panel Launchers**, **Grouped Window List** and
-**Window List** applets, without replacing them. You keep your applets, their
-settings and Cinnamon's updates.
+Add a little bling to your desktop without giving up the practicality and flexibility of the standard Cinnamon panel. Adds hover and click animations to the
+icons of Cinnamon's existing **Panel Launchers**, **Grouped Window List** and
+**Window List** applets.  It doesn't replace these applets. Your settings are retained and they receive updates as Cinnamon provides them.
 
 ## Features
 
@@ -25,7 +24,7 @@ settings and Cinnamon's updates.
 
 1. Turn the extension on in **System Settings > Extensions**.
 2. Open its settings (the gear button) and pick the animations for each
-   applet. Each applet has its own page; the **General** page holds the
+   applet. Each applet has its own page. The **General** page holds the
    switches for the lift shadow, Show Desktop, the menu button and the
    theme's hover highlight.
 
