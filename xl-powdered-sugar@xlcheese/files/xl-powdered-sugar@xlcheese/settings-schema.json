@@ -92,6 +92,7 @@
             "type": "section",
             "title": "Panel Icons",
             "keys": [
+                "lift-shadow",
                 "pl-hide-theme-hover",
                 "gwl-hide-theme-hover",
                 "wl-hide-theme-hover"
@@ -580,5 +581,11 @@
         "default": false,
         "description": "Animate the menu button with the applet next to it",
         "tooltip": "The button of Cinnamon's Menu or of Cinnamenu takes the animations of the Panel Launchers, Grouped Window List or Window List applet beside it in the same part of the panel. Another joined applet (Show Desktop) may sit between them. With one on each side, it joins the one on its left (or above it). While the menu is open, the button stays still."
+    },
+    "lift-shadow": {
+        "type": "switch",
+        "default": true,
+        "description": "Cast a soft shadow as icons zoom",
+        "tooltip": "While an icon zooms toward you, it casts a soft shadow toward the panel that grows with it. Icons at rest look as usual. The shadow is lighter on light panels and darker on dark ones."
     }
 }

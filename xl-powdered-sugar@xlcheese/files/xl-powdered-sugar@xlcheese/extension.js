@@ -17,6 +17,8 @@ const Gtk = imports.gi.Gtk;
 const Clutter = imports.gi.Clutter;
 const Pango = imports.gi.Pango;
 const Cinnamon = imports.gi.Cinnamon;
+const Cogl = imports.gi.Cogl;
+const GObject = imports.gi.GObject;
 const DND = imports.ui.dnd;
 const Gettext = imports.gettext;
 
@@ -151,6 +153,104 @@ function unionRect(a, b) {
     if (!b) return a;
     return { x1: Math.min(a.x1, b.x1), y1: Math.min(a.y1, b.y1),
              x2: Math.max(a.x2, b.x2), y2: Math.max(a.y2, b.y2) };
+}
+
+// Lift shadow: while an icon zooms it casts a soft shadow of its own shape
+// toward the panel, as if lifted off it toward the viewer. None at rest.
+const SHADOW_DIST = 11;          // px toward the panel at full zoom
+const SHADOW_DARK_LIGHT = 0.25;  // darkness on a light panel ...
+const SHADOW_DARK_DARK = 0.80;   // ... and on a dark one; in between by the panel's lightness
+const SHADOW_ART = 32;           // the shape is made at this size, blurred, then drawn larger
+const SHADOW_PAD = 10;           // px of room around it for the blur
+const SHADOW_BLUR = 3;           // box blur radius (three passes: close to a Gaussian)
+const _shadowCache = new Map();
+
+// Black shape of a picture with an alpha channel, sharp and blurred, as two
+// Clutter.Images of (SHADOW_ART + 2 * SHADOW_PAD) px.
+function shadowImages(key, alphaAt) {
+    if (_shadowCache.has(key)) return _shadowCache.get(key);
+    const N = SHADOW_ART, P = SHADOW_PAD, W = N + 2 * P;
+    let a = new Float32Array(W * W);
+    for (let y = 0; y < N; y++)
+        for (let x = 0; x < N; x++)
+            a[(y + P) * W + x + P] = alphaAt(x, y);
+    const toImage = alpha => {
+        const buf = new Uint8Array(W * W * 4);
+        for (let i = 0; i < W * W; i++) buf[i * 4 + 3] = Math.max(0, Math.min(255, Math.round(alpha[i] * 255)));
+        const img = new Clutter.Image();
+        img.set_data(buf, Cogl.PixelFormat.RGBA_8888_PRE, W, W, W * 4);
+        return img;
+    };
+    const sharp = toImage(a);
+    const r = SHADOW_BLUR, k = 1 / (2 * r + 1);
+    let b = new Float32Array(W * W);
+    for (let pass = 0; pass < 3; pass++) {
+        for (let y = 0; y < W; y++)          // across
+            for (let x = 0; x < W; x++) {
+                let sum = 0;
+                for (let d = -r; d <= r; d++) { const xx = x + d; if (xx >= 0 && xx < W) sum += a[y * W + xx]; }
+                b[y * W + x] = sum * k;
+            }
+        for (let y = 0; y < W; y++)          // down
+            for (let x = 0; x < W; x++) {
+                let sum = 0;
+                for (let d = -r; d <= r; d++) { const yy = y + d; if (yy >= 0 && yy < W) sum += b[yy * W + x]; }
+                a[y * W + x] = sum * k;
+            }
+    }
+    const out = { sharp, blur: toImage(a), pad: P / N };
+    if (_shadowCache.size > 200) _shadowCache.clear();
+    _shadowCache.set(key, out);
+    return out;
+}
+
+// The shape of a themed icon, or null.
+function iconShadowImages(gicon) {
+    if (!gicon) return null;
+    let key = null;
+    try { key = gicon.to_string(); } catch (e) {}
+    if (key && _shadowCache.has(key)) return _shadowCache.get(key);
+    try {
+        const info = Gtk.IconTheme.get_default().lookup_by_gicon(gicon, SHADOW_ART, Gtk.IconLookupFlags.FORCE_SIZE);
+        if (!info) return null;
+        let pb = info.load_icon();
+        if (!pb) return null;
+        if (pb.get_width() !== SHADOW_ART || pb.get_height() !== SHADOW_ART)
+            pb = pb.scale_simple(SHADOW_ART, SHADOW_ART, imports.gi.GdkPixbuf.InterpType.BILINEAR);
+        const px = pb.get_pixels(), rs = pb.get_rowstride(), n = pb.get_n_channels(), alpha = pb.get_has_alpha();
+        return shadowImages(key || ("icon:" + Math.random()), (x, y) => alpha ? px[y * rs + x * n + 3] / 255 : 1);
+    } catch (e) {
+        return null;
+    }
+}
+
+// A rounded square: for pictures we can't read (a window's own picture).
+function tileShadowImages() {
+    const N = SHADOW_ART, m = N * 0.08, r = N * 0.2;
+    return shadowImages("tile", (x, y) => {
+        const cx = Math.max(m + r, Math.min(N - m - r, x + 0.5)), cy = Math.max(m + r, Math.min(N - m - r, y + 0.5));
+        const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+        return Math.max(0, Math.min(1, r - d + 0.5));
+    });
+}
+
+// How dark the shadow is over this panel: lighter on light panels.
+function panelShadowDarkness(panel) {
+    let rgb = null;
+    try {
+        const c = panel.actor.get_theme_node().get_background_color();
+        const al = c.alpha / 255, under = 40;    // see-through: assume a darkish desktop under it
+        rgb = [c.red, c.green, c.blue].map(v => v * al + under * (1 - al));
+    } catch (e) {}
+    if (!rgb) return (SHADOW_DARK_LIGHT + SHADOW_DARK_DARK) / 2;
+    const lum = c => {
+        const f = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+    };
+    // Perceived lightness, between a light (228) and a dark (57) gray panel.
+    const l = Math.cbrt(lum(rgb)), lo = Math.cbrt(lum([57, 57, 59])), hi = Math.cbrt(lum([228, 228, 228]));
+    const t = Math.max(0, Math.min(1, (l - lo) / (hi - lo)));
+    return SHADOW_DARK_DARK + (SHADOW_DARK_LIGHT - SHADOW_DARK_DARK) * t;
 }
 
 class ZoomLauncher {
@@ -395,6 +495,91 @@ class ZoomLauncher {
         };
         fit(this.ovBig, zoom);
         fit(this.ovSmall, rest);
+    }
+
+    // ---- lift shadow ------------------------------------------------------------
+
+    _setupShadow(big) {
+        if (!this.applet.liftShadow) { this._dropShadow(); return; }
+        let imgs = null;
+        if (!this._winIcon) imgs = iconShadowImages(this.gicon);
+        if (!imgs) imgs = tileShadowImages();
+        if (!this._shadow) {
+            const box = new Clutter.Actor({ reactive: false, opacity: 0 });
+            box.set_pivot_point(0.5, 0.5);
+            const sharp = new Clutter.Actor({ reactive: false });
+            const blur = new Clutter.Actor({ reactive: false });
+            for (let l of [sharp, blur]) {
+                l.set_content_scaling_filters(Clutter.ScalingFilter.TRILINEAR, Clutter.ScalingFilter.LINEAR);
+                box.add_child(l);
+            }
+            this.overlay.insert_child_below(box, this.clicker);
+            // Turns with the icon (Spin, Flip).
+            const binds = ["rotation-angle-x", "rotation-angle-y", "rotation-angle-z"].map(p =>
+                this.spinner.bind_property(p, box, p, GObject.BindingFlags.SYNC_CREATE));
+            const update = () => this._updateShadow();
+            const ids = [];
+            for (let p of ["scale-x", "translation-x", "translation-y"])
+                ids.push([this.overlay, this.overlay.connect("notify::" + p, update)]);
+            for (let p of ["scale-x", "scale-y", "translation-x", "translation-y"])
+                ids.push([this.clicker, this.clicker.connect("notify::" + p, update)]);
+            this._shadow = { box, sharp, blur, binds, ids };
+        }
+        const sh = this._shadow;
+        sh.sharp.set_content(imgs.sharp);
+        sh.blur.set_content(imgs.blur);
+        const full = big * (1 + 2 * imgs.pad), off = -big * imgs.pad;
+        sh.box.set_size(big, big);
+        for (let l of [sh.sharp, sh.blur]) { l.set_size(full, full); l.set_position(off, off); }
+        sh.dark = panelShadowDarkness(this.applet.panel);
+        this._updateShadow();
+    }
+
+    // Follows the zoom every frame: how high the icon is decides how far,
+    // how soft and how dark its shadow is.
+    _updateShadow() {
+        const sh = this._shadow;
+        if (!sh || !this.overlay) return;
+        const ov = this.overlay, c = this.clicker;
+        const s0 = this.startScale || 1, s = ov.scale_x || 1, big = ov.width;
+        const lifted = Math.abs(ov.translation_x) + Math.abs(ov.translation_y);   // lift, screen px
+        let g = s0 < 0.999 ? (s - s0) / (1 - s0) : (this.lift > 0 ? lifted / this.lift : 0);
+        g = Math.max(0, Math.min(1.2, g));
+        const hop = Math.abs(c.translation_x) + Math.abs(c.translation_y);        // clicker units
+        const hopShare = big > 0 ? hop / (HOP_HEIGHT * big) : 0;
+        const H = Math.min(1.2, g + hopShare * 0.8);
+        const a = sh.dark * Math.min(1, H / 0.25) * (1 - 0.35 * Math.min(1, H));
+        if (a < 0.004) { sh.box.opacity = 0; return; }
+        sh.box.opacity = Math.round(255 * a);
+        const mix = Math.min(1, H * 1.4);          // sharp near the panel, soft higher up
+        sh.sharp.opacity = Math.round(255 * (1 - mix));
+        sh.blur.opacity = Math.round(255 * mix);
+        // Toward the panel, in screen px: the distance, plus most of the lift
+        // (the shadow stays nearer the panel than the icon), less a little of
+        // a hop (the icon hops, its shadow stays down).
+        const sf = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const toPanel = SHADOW_DIST * sf * H + 0.7 * lifted - 0.2 * hop * s;
+        const d = toPanel / s;                     // into the copy's own (scaled) units
+        let dx = 0, dy = 0;
+        switch (this.applet.orientation) {
+            case St.Side.TOP:   dy = -d; break;
+            case St.Side.LEFT:  dx = -d; break;
+            case St.Side.RIGHT: dx = d; break;
+            default:            dy = d; break;
+        }
+        sh.box.translation_x = dx;
+        sh.box.translation_y = dy;
+        const grow = 1 + 0.06 * H;
+        sh.box.set_scale(grow * c.scale_x, grow * c.scale_y);
+    }
+
+    _dropShadow() {
+        const sh = this._shadow;
+        if (!sh) return;
+        this._shadow = null;
+        for (let b of sh.binds) { try { b.unbind(); } catch (e) {} }
+        for (let [o, id] of sh.ids) { try { o.disconnect(id); } catch (e) {} }
+        try { sh.box.destroy(); } catch (e) {}
     }
 
     _zoomSize() {
@@ -1213,6 +1398,7 @@ class ZoomLauncher {
         this.clicker.set_size(big, big);
         this.spinner.set_size(big, big);
         this._resetRotation();
+        this._setupShadow(big);
         this._smooth(this.ovBig);
         if (this.ovSmall) {
             const s = big / w;
@@ -1959,6 +2145,7 @@ class ZoomLauncher {
         this._stopFollow();
         this._stopClick();
         this._feArtLater(0, null);
+        this._dropShadow();
         this.clicker = null;
         this._hideTip();
         if (this.tip) this.tip.destroy();
@@ -1998,6 +2185,7 @@ const APPLET_KEYS = ["enabled", "zoom-style", "speed", "fisheye-reach", "zoom-pe
 // Settings shared by all hosts (bound on the extension object).
 const SHARED_KEYS = [
     ["debug-log", "debugLog"],
+    ["lift-shadow", "liftShadow"],
     // Hidden overrides (edit the settings file to use them).
     ["artwork-mode", "artworkMode"],
     ["grow-ms", "growMsOverride"],
@@ -2065,6 +2253,7 @@ class ZoomHost {
     get showTooltips() { return true; }
     get dragHold() { return this.ext.dragHold; }
     get hideThemeHover() { return !!this._get("hide-theme-hover"); }
+    get liftShadow() { return !!this.ext.liftShadow; }
     // This applet's own settings page.
     get prefix() { return ""; }
     _get(key) { return this.settings.getValue(this.prefix + key); }

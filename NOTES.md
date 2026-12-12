@@ -229,7 +229,25 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
-## Idea in design: lift shadow (after Spices or for the first release)
+## 0.47 – lift shadow (first release feature)
+- 0.46 CONFIRMED a little better (Fisheye switch at 20 %).
+- General > Panel Icons: "Cast a soft shadow as icons zoom" (lift-shadow,
+  default on). Presets hard-coded (user: one switch, no sliders):
+  SHADOW_DIST 11 px, darkness 25 % light panel / 80 % dark panel.
+- Per ZoomLauncher: a shadow box in the overlay below the clicker, size of
+  the copy, rotation bound to the spinner (Spin/Flip turn it). Two layers:
+  sharp and blurred black shape, from the icon at 32 px (Gtk lookup, cached
+  by gicon string) with 10 px padding, 3-pass box blur r=3; drawn scaled up
+  with the copy. Window pictures (and failures): a rounded-square shape.
+- _updateShadow on notify of overlay scale/translation and clicker
+  scale/translation: height H from the zoom share (or lift at 100 %) plus
+  hop; opacity dark*min(1,H/.25)*(1-.35H); sharp->blur mix by H; offset
+  toward the panel 11 px*H + 0.7*lift - 0.2*hop; scale 1+.06H times the
+  click scale.
+- Darkness from the panel actor's theme background color (alpha over a
+  gray 40 desktop), cube root of luminance between gray 57 and gray 228.
+
+## Lift shadow design notes (built in 0.47)
 - No shadow at rest (stock look). While an icon zooms, it casts a shadow of
   its own silhouette that grows with the zoom: fades in from 0, falls toward
   the panel (style A, light from straight above), stays nearer the panel
