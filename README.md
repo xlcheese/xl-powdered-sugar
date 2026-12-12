@@ -4,7 +4,7 @@
 
 <h1 align="center">xl-Powdered Sugar Animated Icons</h1>
 
-<p align="center">Hover and click animations for the icons in your Cinnamon panel.</p>
+<p align="center">Hover and click animations for the icons in your Cinnamon panel. Add a little bling to your desktop without giving up the practicality and flexibility of the standard panel.</p>
 
 xl-Powdered Sugar is an extension for the Cinnamon desktop (Linux Mint). It adds
 hover and click animations to the icons of Cinnamon's existing **Panel Launchers**,
@@ -17,7 +17,7 @@ https://github.com/user-attachments/assets/88c9b1d4-9f2c-4e86-816d-5a8bafc144ef
 
 ## Features
 
-- **Six hover animations:** Smooth, Bouncy, Elastic, Spin, Flip and Fisheye.
+- **Six hover animations:** Smooth, Bouncy, Elastic, Spin, Flip and Fisheye.  Spin is my personal favorite.  
 - **Five click animations:** Press, Pulse, Hop, Ripple and Jello (or none).
 - **Settings for each applet:** pick different animations for Panel Launchers,
   Grouped Window List and Window List.
@@ -46,7 +46,7 @@ https://github.com/user-attachments/assets/e4cd0224-76af-4ae5-8b69-70d7cb041ad5
 | Smooth | Eases in and out of the zoom |
 | Bouncy | Overshoots slightly, then settles |
 | Elastic | Springs past the zoom size and wobbles |
-| Spin | Spins like a wheel while hovered, the way the pointer swept past it, then settles upright |
+| Spin | Spins like a wheel while hovered, in the direction the pointer swept past it, then settles upright |
 | Flip | Turns once like a coin |
 | Fisheye | Follows the pointer: the nearest icon grows the most, its neighbors a little less |
 
@@ -78,7 +78,7 @@ https://github.com/user-attachments/assets/22b2b6a1-1305-4979-ab6c-3bedeceaa408
 <!-- VIDEO: the menu button and Show Desktop animating with the applet beside them. -->
 https://github.com/user-attachments/assets/e4b59aca-ef50-4e19-a21d-0c053e8d23cf
 
-Turn these on in the **General** tab. Show Desktop or the menu button then takes
+Turn these on in the **General** tab. Not to be left out in the cold, Show Desktop and the menu button then takes
 the animations of the Panel Launchers, Grouped Window List or Window List applet
 right beside it. Separators between them are fine.
 
