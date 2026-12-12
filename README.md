@@ -58,7 +58,7 @@ https://github.com/user-attachments/assets/f1dc5f55-ac4a-4bf6-bac2-eff5afe0211c
 ## Click Animations
 
 <!-- VIDEO: Press, Pulse, Hop, Ripple and Jello. -->
-https://github.com/user-attachments/assets/cbf84329-0590-4fbc-be25-2b441d81f768
+https://github.com/user-attachments/assets/08a1f3af-64b3-43df-8024-2dfe87d722ff
 
 | Style | What it does |
 | --- | --- |
