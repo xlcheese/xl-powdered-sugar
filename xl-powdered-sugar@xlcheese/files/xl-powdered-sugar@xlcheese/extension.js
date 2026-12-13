@@ -2816,8 +2816,7 @@ class GroupedWindowListHost extends ZoomHost {
 
     _groups() {
         const out = [];
-        for (let ws of (this.stockApplet.workspaces || []))
-            if (ws && ws.appGroups) out.push(...ws.appGroups);
+        for (let l of gwlLists(this.stockApplet)) out.push(...l.groups);
         return out.filter(g => g && g.actor && g.iconBox && g.groupState);
     }
 
@@ -2856,8 +2855,8 @@ class GroupedWindowListHost extends ZoomHost {
     _restoreSizes() {
         const a = this.stockApplet;
         if (!a) return;
-        for (let ws of (a.workspaces || [])) {
-            for (let g of ((ws && ws.appGroups) || [])) {
+        for (let l of gwlLists(a)) {
+            for (let g of l.groups) {
                 if (!g || !g._xlps) continue;
                 const changed = g._xlps.applied !== 0;
                 delete g.setMargin;              // back to the class's own
@@ -2870,8 +2869,8 @@ class GroupedWindowListHost extends ZoomHost {
     _sources() {
         // Follow every workspace's list of apps.
         const containers = new Set([this.stockApplet.actor]);
-        for (let ws of (this.stockApplet.workspaces || []))
-            if (ws && ws.container) containers.add(ws.container);
+        for (let l of gwlLists(this.stockApplet))
+            if (l.container) containers.add(l.container);
         this._unwatchAll(containers);
         for (let c of containers) this._watch(c);
         const extra = this.spacingExtra;
@@ -2879,6 +2878,20 @@ class GroupedWindowListHost extends ZoomHost {
         for (let g of groups) this._spaceGroup(g, extra);   // new apps too
         return groups.map(g => [g, () => groupItem(g)]);
     }
+}
+
+// The applet's lists of app buttons, one per workspace. Cinnamon 6.4 and newer
+// keep them in applet.workspaces (each with appGroups and container); 6.0 and
+// 6.2 in applet.appLists (each with appList and actor).
+function gwlLists(a) {
+    if (!a) return [];
+    if (a.workspaces)
+        return a.workspaces.filter(ws => ws)
+            .map(ws => ({ groups: ws.appGroups || [], container: ws.container }));
+    if (a.appLists)
+        return a.appLists.filter(l => l)
+            .map(l => ({ groups: l.appList || [], container: l.actor }));
+    return [];
 }
 
 // ---- Window List (window-list@cinnamon.org) -------------------------------------
@@ -3038,7 +3051,7 @@ function groupItem(group) {
         zonePress: (event) => group.onAppButtonPress(group.actor, event),
         zoneRelease: (event) => group.onAppButtonRelease(group.actor, event),
         menu: () => group.hoverMenu || null,
-        badges: () => [group.windowsBadge, group.notificationsBadge]
+        badges: () => [group.windowsBadge || group.badge, group.notificationsBadge]   // 6.0–6.2: badge
     };
 }
 
@@ -3137,7 +3150,7 @@ const PASS_OVER = ["separator@cinnamon.org", "spacer@cinnamon.org"];
 // Cinnamon applets we add the zoom to.
 const TARGETS = [
     { uuid: "panel-launchers@cinnamon.org", prefix: "pl-", Host: PanelLaunchersHost, ready: a => !!a.myactor },
-    { uuid: "grouped-window-list@cinnamon.org", prefix: "gwl-", Host: GroupedWindowListHost, ready: a => !!a.workspaces },
+    { uuid: "grouped-window-list@cinnamon.org", prefix: "gwl-", Host: GroupedWindowListHost, ready: a => !!(a.workspaces || a.appLists) },
     { uuid: "window-list@cinnamon.org", prefix: "wl-", Host: WindowListHost, ready: a => !!a.manager_container },
 ];
 

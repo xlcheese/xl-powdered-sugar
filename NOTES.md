@@ -229,6 +229,18 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## 1.0.2 – Grouped Window List on Cinnamon 6.0 and 6.2
+- User tested a 6.2.10 machine: Cinnamon refused the extension (metadata
+  listed 6.6 first; the check takes any listed version <= current). With 6.2
+  added, PL and WL worked but GWL did nothing.
+- Cause: GWL's button lists moved in Cinnamon 6.4. 6.0/6.2: applet.appLists[],
+  each AppList with .appList (groups) and .actor; 6.4+: applet.workspaces[],
+  each with .appGroups and .container. Our ready() waited for a.workspaces.
+  New gwlLists(a) reads both; ready accepts either. Number badge is
+  group.badge on 6.0/6.2 (windowsBadge later).
+- cinnamon-version ["6.2","6.6","6.8"]. User confirmed GWL works on 6.2.10.
+  6.0 has the same layout as 6.2 (checked source 6.0.4) but is untested.
+
 ## Translations – first pass (de, es, fr, it, nl, pl, pt_BR, ru)
 - po/{de,es,fr,it,nl,pl,pt_BR,ru}.po, 80/80 strings each, built from the .pot by
   scratchpad tr/make_po.py and make_po2.py (nl, pl, ru; pl/ru "icons" unit
