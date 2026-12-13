@@ -229,6 +229,13 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## Spices status
+- PR linuxmint/cinnamon-spices-extensions#1268 holds 1.0.1 (opened 2026-12-13).
+  Its validate check fails at startup (repo's pull_request_target policy),
+  not our files.
+- 1.0.2 (6.2 support) is on GitHub main only. User's choice: hold it and
+  send it with the next fix in a later pull request.
+
 ## 1.0.2 – Grouped Window List on Cinnamon 6.0 and 6.2
 - User tested a 6.2.10 machine: Cinnamon refused the extension (metadata
   listed 6.6 first; the check takes any listed version <= current). With 6.2
