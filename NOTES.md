@@ -267,7 +267,7 @@ version, X11 and Wayland where possible, with the extension on:
   once the pointer is neither on the zoom (while zoomed) nor on the button,
   it closes it; back on the button it hands over to the applet. Button
   test by position (_pointerOnButton), also in _closePreview, instead of
-  has_pointer.
+  has_pointer. User confirmed: the thumbnail no longer sticks.
 - Badges (from an outside review): one already hidden (opacity 0) is left
   alone, and the original opacity is restored exactly (was `op || 255`).
 - .github/workflows/checks.yml: node --check, py_compile, JSON, ASCII
