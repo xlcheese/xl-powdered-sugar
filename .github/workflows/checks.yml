@@ -1,0 +1,78 @@
+# Quick checks on every push and pull request. They catch broken files before
+# an install; they can't test the animations, which need a live Cinnamon.
+name: Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SPICE: xl-powdered-sugar@xlcheese
+  FILES: xl-powdered-sugar@xlcheese/files/xl-powdered-sugar@xlcheese
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gettext
+          python3 -m pip install --quiet pillow
+
+      - name: JavaScript syntax (extension.js)
+        run: node --check "$FILES/extension.js"
+
+      - name: Python syntax (style_picker.py, tools)
+        run: python3 -m py_compile "$FILES/style_picker.py" tools/make-pot.py
+
+      - name: JSON files parse
+        run: |
+          for f in "$FILES/metadata.json" "$FILES/settings-schema.json" "$SPICE/info.json"; do
+            python3 -c 'import json, sys; json.load(open(sys.argv[1]))' "$f" && echo "ok  $f"
+          done
+
+      - name: metadata.json is plain ASCII, uuid and version present
+        run: |
+          python3 - <<'PY'
+          import json, os
+          path = os.environ["FILES"] + "/metadata.json"
+          raw = open(path, "rb").read()
+          raw.decode("ascii")                      # Spices requires ASCII
+          m = json.loads(raw)
+          assert m["uuid"] == os.environ["SPICE"], "uuid must match the folder name"
+          assert m.get("version"), "version missing"
+          assert m.get("cinnamon-version"), "cinnamon-version missing"
+          print("ok  uuid", m["uuid"], "version", m["version"], "cinnamon", m["cinnamon-version"])
+          PY
+
+      - name: Translations compile
+        run: |
+          for f in "$FILES"/po/*.po; do
+            msgfmt -c -o /dev/null "$f" && echo "ok  $f"
+          done
+          # The template has placeholder headers by design: check its syntax only.
+          msgfmt -o /dev/null "$FILES/po/$SPICE.pot" && echo "ok  template"
+
+      - name: Translation template is up to date
+        run: |
+          cp "$FILES/po/$SPICE.pot" /tmp/old.pot
+          python3 tools/make-pot.py > /dev/null
+          # Compare the strings, not the dates and line numbers.
+          diff <(msgcat --no-location --no-wrap /tmp/old.pot | grep -v -e POT-Creation-Date -e Project-Id-Version -e '^#\.') \
+               <(msgcat --no-location --no-wrap "$FILES/po/$SPICE.pot" | grep -v -e POT-Creation-Date -e Project-Id-Version -e '^#\.') \
+            || { echo "::error::The .pot is out of date: run tools/make-pot.py and commit it."; exit 1; }
+
+      - name: Spices package check (Linux Mint's validate-spice)
+        run: |
+          mkdir -p /tmp/spices
+          cp -r "$SPICE" /tmp/spices/
+          curl -fsSL -o /tmp/spices/validate-spice \
+            https://raw.githubusercontent.com/linuxmint/cinnamon-spices-extensions/master/validate-spice
+          cd /tmp/spices && python3 validate-spice "$SPICE"

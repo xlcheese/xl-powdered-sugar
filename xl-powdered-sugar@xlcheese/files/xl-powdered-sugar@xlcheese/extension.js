@@ -74,6 +74,7 @@ const HOP_HEIGHT = 0.28;      // of the zoomed icon's size
 const JELLO_AMOUNT = 0.2;     // first squash
 const RIPPLE_GROW = 0.55;     // the copy grows by this share as it fades
 const PUSH_KICK = 1.0;        // Spin: a click adds this to the spin's kick (x set speed)
+const PREVIEW_GUARD_MS = 100; // a thumbnail we kept open: how often to check it should close
 const FOLLOW_MS = 32;         // while a copy shows: does its panel icon move?
 const DRAG_CHECK_MS = 50;      // checks while a drag is on and just after it
 const DRAG_SETTLE_MS = 300;   // after a drop, before looking at which icon is hovered
@@ -808,11 +809,56 @@ class ZoomLauncher {
         pv.hide = (...args) => {
             let keep = false;
             try { keep = this._keepPreview(pv); } catch (e) {}
-            if (keep) return undefined;
+            if (keep) {
+                this._guardPreview(pv);
+                return undefined;
+            }
+            this._stopPreviewGuard();
             return hide.apply(pv, args);
         };
         this._previews = this._previews || [];
         this._previews.push(pv);
+    }
+
+    // We kept the thumbnail open when the applet closed it, so the applet
+    // considers it closed and won't close it again. Watch it ourselves: once
+    // the pointer is neither on the zoom (still zoomed) nor back on the button,
+    // close it, whatever path the pointer or the zoom took.
+    _guardPreview(pv) {
+        if (this._pvGuardId) return;
+        this._pvGuardId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, PREVIEW_GUARD_MS, () => {
+            if (!pv.visible || this.state === "gone") { this._pvGuardId = 0; return GLib.SOURCE_REMOVE; }
+            let keep = false, onButton = false;
+            try {
+                keep = this._previewZoomed() && this._pointerPastPanel() && this._pointerIn(this.hoverRect);
+                onButton = this._pointerOnButton();
+            } catch (e) {}
+            if (keep) return GLib.SOURCE_CONTINUE;
+            this._pvGuardId = 0;
+            // Back on its button: the applet looks after it again (and closes it on leave).
+            if (!onButton) {
+                try {
+                    if (typeof pv._hide === "function") pv._hide();
+                    else pv.hide();
+                } catch (e) {}
+            }
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _stopPreviewGuard() {
+        if (this._pvGuardId) {
+            GLib.source_remove(this._pvGuardId);
+            this._pvGuardId = 0;
+        }
+    }
+
+    // Is the pointer on this icon's button (by position, not by crossing events)?
+    _pointerOnButton() {
+        if (!this.actor) return false;
+        const [bx, by] = this.actor.get_transformed_position();
+        const [bw, bh] = this.actor.get_transformed_size();
+        return this._pointerIn({ x1: bx, y1: by, x2: bx + bw, y2: by + bh });
     }
 
     _preview() {
@@ -898,7 +944,7 @@ class ZoomLauncher {
     _closePreview() {
         const pv = this._preview();
         if (!pv || !pv._xlpsWrapped || !pv.visible) return;
-        if (this.actor && this.actor.has_pointer) return;
+        if (this._pointerOnButton()) return;
         try {
             if (typeof pv._hide === "function") pv._hide();
             else pv.hide();
@@ -906,6 +952,7 @@ class ZoomLauncher {
     }
 
     _unwatchPreviews() {
+        this._stopPreviewGuard();
         for (let pv of (this._previews || [])) {
             try {
                 delete pv.show;              // back to the class's own
@@ -1430,7 +1477,7 @@ class ZoomLauncher {
         const pivX = ox + px * big, pivY = oy + py * big;   // pivot, on screen
         for (let b of list) {
             try {
-                if (!b || !b.visible || !b.mapped) continue;
+                if (!b || !b.visible || !b.mapped || b.opacity === 0) continue;   // hidden: nothing to copy
                 const [bx, by] = b.get_transformed_position();
                 let c = this._sharpBadge(b, 1 / s);
                 if (!c) {
@@ -1480,7 +1527,7 @@ class ZoomLauncher {
     _removeBadges() {
         for (let [b, c, op] of (this._badges || [])) {
             try { c.destroy(); } catch (e) {}
-            try { b.opacity = op || 255; } catch (e) {}
+            try { b.opacity = op; } catch (e) {}           // exactly as it was
         }
         this._badges = [];
     }

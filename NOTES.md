@@ -229,12 +229,57 @@
   default gear). Spices: files/UUID/icon.png, square; screenshot.png
   required; README.md optional and shown on the site.
 
+## Release Checklist (each new Cinnamon version, and before a Spices update)
+The extension reads Cinnamon's own applets from the inside (_launchers,
+workspaces/appGroups or appLists/appList, _windows, manager_container,
+WindowPreview), so a Cinnamon update can change them. On each supported
+version, X11 and Wayland where possible, with the extension on:
+
+1. Panel Launchers: add, remove and drag to reorder a launcher; hover and
+   click animate; the new launcher animates without a toggle.
+2. Grouped Window List: open and close windows; switch workspaces; hover
+   thumbnails stay open on the zoom and close when the pointer leaves;
+   window-count number rides on the zoom; app launch animation follows.
+3. Window List: open and close windows; a title change updates our tooltip;
+   thumbnails open past the zoom, follow, and close (icon -> title -> up
+   onto the thumbnail must close it, see 1.0.3).
+4. Fisheye on each applet: slow and fast sweeps, no row jump, thumbnails.
+5. Show Desktop and the menu button joined, also with a separator between.
+6. Lift shadow shows with Hop or a zoom above 100%.
+7. Turn the extension off while an icon is zoomed or spinning, then on:
+   icons, spacing, badges and tooltips come back as Cinnamon draws them.
+8. Settings window: style pickers draw, values save, zero shows "0".
+9. GitHub Actions "Checks" is green (syntax, JSON, translations, .pot,
+   validate-spice).
+
+## 1.0.3 – thumbnail stuck open; badge opacity; automatic checks
+- User (video): Window List, hover the icon until the thumbnail opens, move
+  right onto the title, then up onto the thumbnail: it stayed open after
+  the zoom ended, until another icon was hovered. Not seen before; the
+  0.39–0.42 fixes covered placement and Fisheye.
+- Why it can stick: the applet closes the thumbnail on the button's leave;
+  our hide wrapper keeps it while zoomed and the pointer is on the zoom
+  (hoverRect includes the whole button + 2 px, so leaving the title upward
+  passes through it). The applet then thinks it's closed and never closes
+  it again; our own close at zoomOut evidently didn't run in this path (the
+  exact path wasn't pinned down from the code).
+- Fix: after keeping a thumbnail, a 100 ms guard (_guardPreview) watches it:
+  once the pointer is neither on the zoom (while zoomed) nor on the button,
+  it closes it; back on the button it hands over to the applet. Button
+  test by position (_pointerOnButton), also in _closePreview, instead of
+  has_pointer.
+- Badges (from an outside review): one already hidden (opacity 0) is left
+  alone, and the original opacity is restored exactly (was `op || 255`).
+- .github/workflows/checks.yml: node --check, py_compile, JSON, ASCII
+  metadata + uuid, msgfmt -c on .po (template syntax only), .pot up to date
+  (strings only), and Linux Mint's validate-spice fetched from their repo.
+
 ## Spices status
 - PR linuxmint/cinnamon-spices-extensions#1268 holds 1.0.1 (opened 2026-12-13).
   Its validate check fails at startup (repo's pull_request_target policy),
   not our files.
-- 1.0.2 (6.2 support) is on GitHub main only. User's choice: hold it and
-  send it with the next fix in a later pull request.
+- 1.0.2 (6.2 support) and 1.0.3 (thumbnail, badge) are on GitHub main only.
+  User's choice: hold them for a later pull request.
 
 ## 1.0.2 – Grouped Window List on Cinnamon 6.0 and 6.2
 - User tested a 6.2.10 machine: Cinnamon refused the extension (metadata
