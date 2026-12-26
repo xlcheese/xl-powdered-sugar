@@ -278,8 +278,12 @@ version, X11 and Wayland where possible, with the extension on:
 - PR linuxmint/cinnamon-spices-extensions#1268 holds 1.0.1 (opened 2026-12-13).
   Its validate check fails at startup (repo's pull_request_target policy),
   not our files.
-- 1.0.2 (6.2 support) and 1.0.3 (thumbnail, badge) are on GitHub main only.
-  User's choice: hold them for a later pull request.
+- 2026-12-26: 1.0.3 pushed to the same PR branch (commit 359a5b8), so the
+  PR now holds 1.0.3 (6.2 support, thumbnail and badge fixes). Still
+  waiting for a first review. Ping politely mid-January if quiet.
+- Updating the PR: git pull here, cp -r the Spices folder into
+  ~/cinnamon-spices-extensions, validate-spice, commit, push. Copy only the
+  Spices folder (a hand-copied NOTES.md once slipped into a commit).
 
 ## 1.0.2 – Grouped Window List on Cinnamon 6.0 and 6.2
 - User tested a 6.2.10 machine: Cinnamon refused the extension (metadata
