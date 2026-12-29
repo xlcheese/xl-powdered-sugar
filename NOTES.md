@@ -271,6 +271,8 @@ version, X11 and Wayland where possible, with the extension on:
 - Checked by hand: right edge, top half, moving left -> counter-clockwise
   (also with 1px drift up or down); bottom half -> clockwise; straight at
   the center -> last direction.
+- User confirmed on the panel: the direction is right from the Window List
+  button edges.
 - Not in the Spices pull request yet (it holds 1.0.3).
 
 ## 1.0.3 – thumbnail stuck open; badge opacity; automatic checks
