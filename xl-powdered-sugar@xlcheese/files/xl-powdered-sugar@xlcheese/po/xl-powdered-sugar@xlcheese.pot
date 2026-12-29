@@ -3,9 +3,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: xl-powdered-sugar@xlcheese 1.0.3\n"
+"Project-Id-Version: xl-powdered-sugar@xlcheese 1.0.4\n"
 "Report-Msgid-Bugs-To: https://github.com/linuxmint/cinnamon-spices-extensions/issues\n"
-"POT-Creation-Date: 2026-12-25 20:32+0000\n"
+"POT-Creation-Date: 2026-12-29 17:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,11 +15,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#. extension.js:3155
+#. extension.js:3168
 msgid "Show Desktop"
 msgstr ""
 
-#. extension.js:3161
+#. extension.js:3174
 msgid "Menu"
 msgstr ""
 

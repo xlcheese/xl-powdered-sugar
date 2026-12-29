@@ -252,6 +252,27 @@ version, X11 and Wayland where possible, with the extension on:
 9. GitHub Actions "Checks" is green (syntax, JSON, translations, .pot,
    validate-spice).
 
+## 1.0.4 – Spin direction from the edge of a Window List button
+- User: Window List, sweep left into the right edge of a button, top half:
+  the icon spun whichever way it last spun. Panel Launchers, Grouped Window
+  List and the top and left edges of a Window List button were fine.
+- Cause: _readSpinDir only chose a direction when the pointer's path ran
+  clearly round the icon, |cross| > 0.2 * rlen * vlen, i.e. relative to how
+  far from the icon the pointer came in. On a wide Window List button the
+  pointer enters far to the side, heading almost at the icon, so the test
+  failed and the last direction was kept.
+- Fix: measure how far the line of travel passes from the icon's center
+  (miss = cross / |v|) against the icon's size: |miss| > 0.1 * size picks the
+  side (same threshold as before for an icon entered at its own edge, so
+  Panel Launchers and Grouped Window List behave as before). Entered farther
+  than one icon size away, a mostly sideways sweep (|vx| > 2|vy|) counts as
+  straight sideways, and mostly up-down as straight up-down, so a pixel of
+  wobble can't flip the side. The debug line logs the miss distance.
+- Checked by hand: right edge, top half, moving left -> counter-clockwise
+  (also with 1px drift up or down); bottom half -> clockwise; straight at
+  the center -> last direction.
+- Not in the Spices pull request yet (it holds 1.0.3).
+
 ## 1.0.3 – thumbnail stuck open; badge opacity; automatic checks
 - User (video): Window List, hover the icon until the thumbnail opens, move
   right onto the title, then up onto the thumbnail: it stayed open after

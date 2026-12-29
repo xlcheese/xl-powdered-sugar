@@ -1880,10 +1880,23 @@ class ZoomLauncher {
         const bx = br.x, by = br.y, bw = br.w, bh = br.h;
         const rx = (p0[0] + px) / 2 - (bx + bw / 2);
         const ry = (p0[1] + py) / 2 - (by + bh / 2);
-        const rlen = Math.hypot(rx, ry);
-        const cross = rx * vy - ry * vx;      // > 0: clockwise on screen (y points down)
+        const rlen = Math.hypot(rx, ry), size = Math.max(bw, bh);
+        // Coming in far from the icon (the edge of a wide Window List button), a pixel
+        // of wobble in a mostly sideways or mostly up-down sweep would swing the line
+        // of travel to the other side of the icon. There, read it as straight.
+        let ux = vx, uy = vy;
+        if (rlen > size) {
+            if (Math.abs(vx) > 2 * Math.abs(vy)) uy = 0;
+            else if (Math.abs(vy) > 2 * Math.abs(vx)) ux = 0;
+        }
+        const cross = rx * uy - ry * ux;      // > 0: clockwise on screen (y points down)
+        // How far the pointer's line of travel passes from the icon's center, and on
+        // which side. Measured against the icon, not against how far away the pointer
+        // came in: on a wide Window List button the pointer can enter far to the side
+        // of the icon, heading almost at it, and still clearly pass above or below.
+        const miss = cross / (Math.hypot(ux, uy) || 1);
         let dir = last;
-        if (rlen > 0.15 * Math.max(bw, bh) && Math.abs(cross) > 0.2 * rlen * vlen)
+        if (rlen > 0.15 * size && Math.abs(miss) > 0.1 * size)
             dir = cross > 0 ? 1 : -1;
         this._spinDir = dir;
         this._spinDirPending = false;
@@ -1892,7 +1905,7 @@ class ZoomLauncher {
         this._debug("spin: " + (dir > 0 ? "clockwise" : "counter-clockwise") +
                     ", pointer " + Math.round(speed) + " px/s -> kick x" + this._flick.toFixed(2) +
                     " (entered " + Math.round(rx) + "," + Math.round(ry) + " from center, moving " +
-                    Math.round(vx) + "," + Math.round(vy) + ")");
+                    Math.round(vx) + "," + Math.round(vy) + ", passing " + Math.round(miss) + " px from center)");
     }
 
     _spinFeel() {
